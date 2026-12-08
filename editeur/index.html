@@ -29,7 +29,15 @@ button.ajout:hover{background:#176148}
 button.ajout span{font-size:1.25rem;font-weight:800;line-height:1;margin-right:2px}
 @media (max-width:380px){button.ajout{padding:8px 12px;font-size:.85rem}}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;max-width:1150px;margin:0 auto;}
-@media (min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px}}
+#barrePublier{position:fixed;left:0;right:0;bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid #c9ced6;text-align:center;z-index:20}
+#barrePublier[hidden]{display:none}
+#barrePublier button{width:100%;max-width:420px;min-height:48px}
+body{padding-bottom:0}
+@media (max-width:899px){body{padding-bottom:72px}}
+@media (min-width:900px){#barrePublier{display:none!important}}
+@media (min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px;align-items:start}
+/* PC : la colonne « publication » reste visible pendant le défilement du formulaire, le bouton Publier est donc toujours à portée */
+main>section[aria-labelledby="titre-pub"]{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}}
 section{background:#fff;border-radius:var(--rayon);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.1);}
 fieldset{border:0;padding:0;margin:0 0 14px;min-width:0}
 legend{font-weight:700;margin-bottom:6px;color:var(--ardoise)}
@@ -59,11 +67,13 @@ summary{cursor:pointer;font-weight:700;color:var(--ardoise);min-height:32px}
 .etapes{margin:8px 0 8px 20px;padding:0}
 .etapes li{margin:6px 0}
 .bloc-lien{background:#eef5f1;border:2px solid var(--ok);border-radius:var(--rayon);padding:12px;margin-top:10px}
-.entete-fiche{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 12px}
+.entete-fiche{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:6px}
 .entete-fiche h2{margin:0;font-size:1.1rem}
-.fiche-en-cours{flex:1 1 200px;max-width:100%;min-width:0}
-.fiche-en-cours label{margin:0 0 2px;font-size:.8rem;text-align:right;color:var(--ardoise)}
-.fiche-en-cours select{font-weight:700;border:2px solid var(--accent);background:#eef4fa}
+/* Sélecteur de fiche : compact, aligné à droite, libellé et liste sur une seule ligne (pleine largeur sur téléphone) */
+.fiche-en-cours{display:flex;align-items:center;gap:8px;flex:0 1 300px;min-width:0;max-width:100%}
+.fiche-en-cours label{margin:0;font-size:.85rem;white-space:nowrap;color:var(--ardoise)}
+.fiche-en-cours select{flex:1 1 auto;width:auto;min-width:0;margin:0;padding:6px 10px;min-height:40px;font-weight:700;border:2px solid var(--accent);background:#eef4fa}
+@media (max-width:520px){.fiche-en-cours{flex:1 1 100%}}
 .guide{background:#fff3c4;border-bottom:2px solid #e0a82e;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
 .guide a.lienbtn{background:#fff;margin:0}
 a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-weight:700;text-decoration:none;margin:2px 0}
@@ -104,7 +114,7 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
       <select id="choixProfil" aria-describedby="aideFiche"></select>
     </div>
   </div>
-  <p class="aide" id="aideFiche">Le nom de la fiche (en haut à droite) se met à jour pendant que vous écrivez le nom de l’enfant. Avec « + Ajouter une fiche », vous créez une nouvelle fiche : choisissez-la dans cette liste.</p>
+  <p class="aide" id="aideFiche">Le nom de la fiche se met à jour quand vous écrivez le nom de l’enfant. « + Ajouter une fiche » en crée une nouvelle ; changez de fiche avec cette liste.</p>
 
   <fieldset>
     <legend>1. L’enfant</legend>
@@ -203,6 +213,54 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
     <legend>Thème de la fiche (facultatif, en dernier)</legend>
     <div class="themes" id="listeThemes" role="radiogroup" aria-label="Thème de la fiche"></div>
   </fieldset>
+</section>
+
+<!-- ===== SECTION : Publication, aperçu et sauvegarde ===== -->
+<section aria-labelledby="titre-pub">
+  <h2 id="titre-pub" style="margin-top:0;font-size:1.1rem">Lien hébergé pour la puce</h2>
+  <div class="etat" id="etatPub" role="status" aria-live="polite"></div>
+  <div class="ligne">
+    <button type="button" id="btnPublier" class="principal">Publier la fiche</button>
+    <button type="button" id="btnRetirer" class="danger">Retirer de l’hébergement</button>
+  </div>
+  <div class="bloc-lien" id="blocLien" hidden>
+    <label for="lienHeberge" style="margin-top:0">Lien à écrire sur la puce</label>
+    <input type="text" id="lienHeberge" readonly>
+    <p class="aide">Taille : <span class="octets" id="tailleLien">0</span> octets. NTAG213 : 144 octets maximum. NTAG216 : 888 octets maximum.</p>
+    <p class="aide">Écrire <strong>un seul enregistrement de type lien (URL)</strong>, sans texte brut à côté : le navigateur s’ouvre alors directement au scan.</p>
+    <button type="button" id="btnCopierLien" class="principal">Copier le lien</button>
+  </div>
+
+  <p class="aide"><strong>Rappel :</strong> la puce est un petit plus, pas une garantie. Elle ne remplace ni la surveillance d’un adulte, ni le numéro appris par cœur.</p>
+  <details>
+    <summary>Ce qui est envoyé, et qui peut lire la fiche</summary>
+  <p class="aide">La fiche est <strong>chiffrée sur votre appareil</strong> avant l’envoi : le service ne garde que du texte illisible. La clé est dans le lien (après le #) : <strong>toute personne qui a le lien peut lire la fiche</strong>.</p>
+  <p class="aide"><strong>Ce qui est envoyé :</strong> la fiche est chiffrée sur votre appareil, l’hébergement ne garde que du texte illisible. <strong>Gardez le lien privé</strong> : qui l’a peut lire la fiche. <a href="../confidentialite/" target="_blank" rel="noopener">En savoir plus sur vos données</a></p>
+  </details>
+
+  <details id="aideNFC">
+    <summary>Comment écrire le lien sur la puce ou la carte NFC ?</summary>
+    <ol class="etapes">
+      <li>Installez l’appli gratuite <strong>NFC Tools</strong> (Play Store ou App Store).</li>
+      <li>Ici, appuyez sur <strong>Publier la fiche</strong>, puis sur <strong>Copier le lien</strong>.</li>
+      <li>Dans NFC Tools : onglet <strong>Écrire</strong>, puis <strong>Ajouter un enregistrement</strong>, puis <strong>URL / URI</strong>.</li>
+      <li>Choisissez <strong>https://</strong> dans la liste, puis collez le lien <strong>sans son début « https:// »</strong>. Si « https:// » apparaît deux fois, effacez-en un.</li>
+      <li>Appuyez sur <strong>OK</strong>. Vérifiez qu’il y a <strong>un seul enregistrement</strong> dans la liste (pas de texte à côté).</li>
+      <li>Appuyez sur <strong>Écrire</strong>, puis approchez le <strong>haut du téléphone</strong> de la puce jusqu’au message de réussite.</li>
+      <li>Vérifiez : onglet <strong>Lire</strong>, approchez la puce, le lien doit s’afficher. Puis scannez avec un autre téléphone.</li>
+    </ol>
+    <p class="aide"><strong>Ne cochez pas « Verrouiller »</strong> : ce serait définitif. Sans verrou, vous pouvez réécrire la puce plus tard. Le lien ne change pas quand vous modifiez la fiche : la puce n’est à réécrire que si vous la retirez de l’hébergement.</p>
+  </details>
+
+  <details id="blocApercu">
+    <summary>Voir l’aperçu de la fiche</summary>
+  <fieldset style="margin-top:16px">
+    <legend>Aperçu</legend>
+    <label class="case"><input type="radio" name="mode" value="scan" checked> Puce scannée (clé valide)</label>
+    <label class="case"><input type="radio" name="mode" value="direct"> Accès direct sans clé</label>
+  </fieldset>
+  <div class="telephone"><iframe id="apercu" title="Aperçu de la fiche" sandbox="allow-scripts"></iframe></div>
+  </details>
 
   <details>
     <summary>Options avancées : fichier autonome (sans hébergement)</summary>
@@ -225,48 +283,6 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
       <button type="button" id="btnCopierHTML">Copier le code HTML</button>
     </div>
   </details>
-</section>
-
-<!-- ===== SECTION : Publication, aperçu et sauvegarde ===== -->
-<section aria-labelledby="titre-pub">
-  <h2 id="titre-pub" style="margin-top:0;font-size:1.1rem">Lien hébergé pour la puce</h2>
-  <p class="aide">La fiche est <strong>chiffrée sur votre appareil</strong> avant l’envoi : le service ne garde que du texte illisible. La clé est dans le lien (après le #) : <strong>toute personne qui a le lien peut lire la fiche</strong>.</p>
-  <div class="etat" id="etatPub" role="status" aria-live="polite"></div>
-  <div class="ligne">
-    <button type="button" id="btnPublier" class="principal">Publier la fiche</button>
-    <button type="button" id="btnRetirer" class="danger">Retirer de l’hébergement</button>
-  </div>
-  <div class="bloc-lien" id="blocLien" hidden>
-    <label for="lienHeberge" style="margin-top:0">Lien à écrire sur la puce</label>
-    <input type="text" id="lienHeberge" readonly>
-    <p class="aide">Taille : <span class="octets" id="tailleLien">0</span> octets. NTAG213 : 144 octets maximum. NTAG216 : 888 octets maximum.</p>
-    <p class="aide">Écrire <strong>un seul enregistrement de type lien (URL)</strong>, sans texte brut à côté : le navigateur s’ouvre alors directement au scan.</p>
-    <button type="button" id="btnCopierLien" class="principal">Copier le lien</button>
-  </div>
-
-  <p class="aide"><strong>Rappel :</strong> la puce est un petit plus, pas une garantie. Elle ne remplace ni la surveillance d’un adulte, ni le numéro appris par cœur.</p>
-  <p class="aide"><strong>Ce qui est envoyé :</strong> la fiche est chiffrée sur votre appareil, l’hébergement ne garde que du texte illisible. <strong>Gardez le lien privé</strong> : qui l’a peut lire la fiche. <a href="../confidentialite/" target="_blank" rel="noopener">En savoir plus sur vos données</a></p>
-
-  <details id="aideNFC">
-    <summary>Comment écrire le lien sur la puce ou la carte NFC ?</summary>
-    <ol class="etapes">
-      <li>Installez l’appli gratuite <strong>NFC Tools</strong> (Play Store ou App Store).</li>
-      <li>Ici, appuyez sur <strong>Publier la fiche</strong>, puis sur <strong>Copier le lien</strong>.</li>
-      <li>Dans NFC Tools : onglet <strong>Écrire</strong>, puis <strong>Ajouter un enregistrement</strong>, puis <strong>URL / URI</strong>.</li>
-      <li>Choisissez <strong>https://</strong> dans la liste, puis collez le lien <strong>sans son début « https:// »</strong>. Si « https:// » apparaît deux fois, effacez-en un.</li>
-      <li>Appuyez sur <strong>OK</strong>. Vérifiez qu’il y a <strong>un seul enregistrement</strong> dans la liste (pas de texte à côté).</li>
-      <li>Appuyez sur <strong>Écrire</strong>, puis approchez le <strong>haut du téléphone</strong> de la puce jusqu’au message de réussite.</li>
-      <li>Vérifiez : onglet <strong>Lire</strong>, approchez la puce, le lien doit s’afficher. Puis scannez avec un autre téléphone.</li>
-    </ol>
-    <p class="aide"><strong>Ne cochez pas « Verrouiller »</strong> : ce serait définitif. Sans verrou, vous pouvez réécrire la puce plus tard. Le lien ne change pas quand vous modifiez la fiche : la puce n’est à réécrire que si vous la retirez de l’hébergement.</p>
-  </details>
-
-  <fieldset style="margin-top:16px">
-    <legend>Aperçu</legend>
-    <label class="case"><input type="radio" name="mode" value="scan" checked> Puce scannée (clé valide)</label>
-    <label class="case"><input type="radio" name="mode" value="direct"> Accès direct sans clé</label>
-  </fieldset>
-  <div class="telephone"><iframe id="apercu" title="Aperçu de la fiche" sandbox="allow-scripts"></iframe></div>
 
   <details>
     <summary>Sauvegarde et import</summary>
@@ -287,6 +303,8 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
   <p class="aide"><a href="../">Guide</a> · <a href="../confidentialite/" target="_blank" rel="noopener">Confidentialité et données</a> · <a href="../mentions/" target="_blank" rel="noopener">Mentions légales et contact</a></p>
 </section>
 </main>
+<!-- Barre fixe (téléphone seulement) : accès direct au bouton Publier sans remonter ni descendre -->
+<div id="barrePublier" hidden><button type="button" id="btnAllerPublier" class="principal">Publier la fiche ↓</button></div>
 
 <script>
 /* ===== SECTION : Réglages du service d’hébergement ===== */
@@ -1866,6 +1884,24 @@ function demarrer(){
 }
 window.addEventListener('error', () => dire('Un problème est survenu, recommence.'));
 demarrer();
+
+/* ===== SECTION : Ergonomie (aperçu replié sur téléphone, barre Publier) ===== */
+(function () {
+  /* Aperçu : ouvert sur grand écran, replié sur téléphone pour alléger la page */
+  const apercu = champ('blocApercu');
+  if (apercu && window.innerWidth >= 900) apercu.open = true;
+  /* Barre fixe : visible tant que le bloc de publication n’est pas à l’écran */
+  const barre = champ('barrePublier');
+  const cible = champ('titre-pub');
+  function majBarre(visible) { barre.hidden = visible; }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver((e) => majBarre(e[0].isIntersecting), { threshold: 0.15 }).observe(cible);
+  } else { barre.hidden = false; }
+  champ('btnAllerPublier').addEventListener('click', () => {
+    cible.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    champ('btnPublier').focus({ preventScroll: true });
+  });
+})();
 </script>
 </body>
 </html>
