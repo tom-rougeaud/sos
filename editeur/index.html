@@ -44,6 +44,11 @@ legend{font-weight:700;margin-bottom:6px;color:var(--ardoise)}
 label{display:block;font-weight:600;margin:8px 0 4px}
 input[type=text],textarea,select{width:100%;padding:10px;border:1px solid #8794a5;border-radius:10px;font:inherit;background:#fff;color:var(--nuit);}
 textarea{min-height:70px;resize:vertical}
+/* Messages importants : cadre ambre bien visible (couleur calme, pas de néon) pour attirer l’attention du parent */
+.msg-cle{background:#fff3d6;border:2px solid #c77d0a;border-radius:var(--rayon);padding:10px 12px 12px;margin:14px 0}
+.msg-cle label{margin-top:0;color:#6b3f00;font-weight:700}
+.msg-cle textarea{background:#fff;border-color:#c77d0a;min-height:120px;overflow:hidden}
+.msg-cle .compteur,.msg-cle .aide{color:#5a3a10}
 .aide{font-size:.85rem;color:var(--ardoise);margin:4px 0 0}
 .compteur{font-size:.85rem;text-align:right;color:var(--ardoise)}
 .compteur.trop{color:var(--alerte);font-weight:700}
@@ -199,12 +204,16 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
       <button type="button" id="btnProposer">Proposer un texte automatique</button>
     </div>
     <p class="aide" id="infoAuto"></p>
-    <label for="messageAffiche">Message principal</label>
-    <textarea id="messageAffiche" autocomplete="off" maxlength="400"></textarea>
-    <label for="texteSMSBase">SMS avec position GPS</label>
-    <textarea id="texteSMSBase" autocomplete="off" maxlength="300"></textarea>
-    <div class="compteur" id="compteurSMS"></div>
-    <p class="aide">Le lien Google Maps (https://maps.google.com/?q=LAT,LON) est ajouté juste à la fin de ce texte.</p>
+    <div class="msg-cle">
+      <label for="messageAffiche">⭐ Message principal (affiché à la personne qui scanne)</label>
+      <textarea id="messageAffiche" autocomplete="off" maxlength="400"></textarea>
+    </div>
+    <div class="msg-cle">
+      <label for="texteSMSBase">⭐ SMS avec position GPS (envoyé à la personne à joindre)</label>
+      <textarea id="texteSMSBase" autocomplete="off" maxlength="300"></textarea>
+      <div class="compteur" id="compteurSMS"></div>
+      <p class="aide">Le lien Google Maps (https://maps.google.com/?q=LAT,LON) est ajouté juste à la fin de ce texte.</p>
+    </div>
     <label for="texteSMSSansGPS">SMS sans GPS (sert aussi au bouton Copier)</label>
     <textarea id="texteSMSSansGPS" autocomplete="off" maxlength="300"></textarea>
   </fieldset>
@@ -1909,6 +1918,19 @@ demarrer();
     cible.scrollIntoView({ behavior: 'smooth', block: 'start' });
     champ('btnPublier').focus({ preventScroll: true });
   });
+})();
+
+/* ===== SECTION : Zones de texte qui s’agrandissent (plus besoin de défiler dans le message) ===== */
+(function () {
+  const zones = ['messageAffiche', 'texteSMSBase', 'texteSMSSansGPS'].map(champ);
+  function ajuster(z) { z.style.height = 'auto'; z.style.height = (z.scrollHeight + 4) + 'px'; }
+  function toutAjuster() { zones.forEach(ajuster); }
+  zones.forEach((z) => z.addEventListener('input', () => ajuster(z)));
+  window.addEventListener('resize', toutAjuster);
+  /* Le texte est aussi changé par le programme (proposition automatique, changement de fiche) : on réajuste peu après */
+  document.addEventListener('click', () => setTimeout(toutAjuster, 50));
+  document.addEventListener('change', () => setTimeout(toutAjuster, 50));
+  setTimeout(toutAjuster, 300);
 })();
 </script>
 </body>
