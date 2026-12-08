@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<!--
+Projet : SOS Enfant — pages d’information  ·  Version : 4.0.0  ·  Date : 09/12/2026
+Auteur : Tom Rougeaud  ·  Licence : CC BY-NC 4.0
+Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1e2a3a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>SOS Enfant — mentions légales et contact</title>
+<meta name="description" content="Éditeur, hébergement, licence, responsabilité et contact du site SOS Enfant.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SOS Enfant — mentions légales et contact">
+<meta property="og:description" content="Éditeur, hébergement, licence, responsabilité et contact du site SOS Enfant.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3CclipPath%20id='c'%3E%3Crect%20width='64'%20height='64'%20rx='14'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg%20clip-path='url%28%23c%29'%3E%3Crect%20width='64'%20height='64'%20fill='%23fbf3e4'/%3E%3Cpath%20d='M0%200h32L0%2032z'%20fill='%23e8a87c'/%3E%3Cpath%20d='M64%200v32L32%200z'%20fill='%237fb7be'/%3E%3Cpath%20d='M0%2064V32l32%2032z'%20fill='%23c9b6e4'/%3E%3Cpath%20d='M64%2064H32l32-32z'%20fill='%23f2d16b'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='21'%20fill='%23ffffff'/%3E%3Cpath%20d='M32%2015c-7.2%200-12.5%205.3-12.5%2012%200%208.6%2012.5%2021%2012.5%2021s12.5-12.4%2012.5-21c0-6.700-5.300-12-12.500-12z'%20fill='%232f5fa7'/%3E%3Ccircle%20cx='32'%20cy='27'%20r='5'%20fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f6f1e7;color:#1e2a3a;font-size:17px;line-height:1.55;
+  padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.rayures{height:10px;background:linear-gradient(90deg,#e8a87c 0 25%,#7fb7be 25% 50%,#c9b6e4 50% 75%,#f2d16b 75% 100%)}
+.haut{background:#1e2a3a;color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.haut a{color:#fff;text-decoration:none;font-weight:700}
+.haut .marque{font-size:1.1rem}
+.haut .retour{font-size:.95rem;border:2px solid #fff;border-radius:999px;padding:6px 14px;min-height:40px;display:inline-flex;align-items:center}
+main{max-width:720px;margin:0 auto;padding:18px 16px 8px}
+h1{font-size:1.6rem;line-height:1.25;margin:6px 0 10px}
+h2{font-size:1.2rem;margin:26px 0 8px;color:#2f4e73}
+h3{font-size:1.05rem;margin:16px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin:5px 0}
+a{color:#2f5fa7}
+.intro{font-size:1.08rem;color:#3d4f66}
+.rassure{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.rassure li{background:#fff;border:2px solid #c5ccd6;border-radius:999px;padding:6px 12px;font-size:.92rem;font-weight:600;margin:0}
+/* Gros boutons colorés (zone tactile large) */
+.boutons{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:16px 0}
+@media (min-width:700px){.boutons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.gros{display:block;min-height:68px;padding:14px 18px;border-radius:18px;color:#fff;text-decoration:none;font-weight:800;font-size:1.12rem;line-height:1.3;
+  box-shadow:0 4px 0 rgba(0,0,0,.16)}
+a.gros small{display:block;font-weight:500;font-size:.9rem;opacity:.95;margin-top:2px}
+a.gros:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d99a00;outline-offset:3px}
+.c1{background:#2f5fa7}.c2{background:#23737f}.c3{background:#6b4fa0}.c4{background:#1f7a5c}.c5{background:#a85a1c}
+.large{grid-column:1/-1}
+.encart{background:#fff;border-left:8px solid #7fb7be;border-radius:12px;padding:12px 14px;margin:14px 0}
+.encart.attention{border-left-color:#c0583b;background:#fff7f3}
+.encart.astuce{border-left-color:#e0a82e;background:#fffaf0}
+.encart p:last-child,.encart ul:last-child{margin-bottom:0}
+details{background:#fff;border:1px solid #c5ccd6;border-radius:14px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:#2f4e73;min-height:36px;display:flex;align-items:center}
+details[open]>summary{margin-bottom:6px}
+.etapes{list-style:none;padding:0;counter-reset:e}
+.etapes li{counter-increment:e;position:relative;padding:8px 8px 8px 52px;margin:8px 0;background:#fff;border-radius:14px;border:1px solid #dde3ea;min-height:48px}
+.etapes li::before{content:counter(e);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:#2f5fa7;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+dl{margin:0 0 12px}
+dt{font-weight:700;margin-top:10px}
+dd{margin:2px 0 0}
+.nav-bas{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:22px 0 6px}
+@media (min-width:700px){.nav-bas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pied{max-width:720px;margin:10px auto 0;padding:14px 16px;border-top:2px solid #dde3ea;font-size:.92rem;color:#3d4f66;text-align:center}
+.pied a{display:inline-block;margin:4px 8px;min-height:32px}
+.mot{font-weight:700;background:#fff3c4;border-radius:6px;padding:0 4px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="rayures" aria-hidden="true"></div>
+<div class="haut">
+  <a class="marque" href="../">SOS Enfant</a>
+  <a class="retour" href="../">← Accueil</a>
+</div>
+<main>
+
+<h1>Mentions légales, à propos et contact</h1>
+
+<h2>Éditeur du site</h2>
+<p>Tom Rougeaud, enseignant, à titre personnel. Site gratuit, sans but commercial, sans publicité.</p>
+
+<h2>Contact</h2>
+<p>Pour une question, un problème ou une demande sur vos données : ouvrez un message sur la page publique du projet.</p>
+<p><a href="https://github.com/tom-rougeaud/sos/issues" rel="noopener noreferrer">Écrire un message sur la page du projet</a> (nécessite un compte GitHub gratuit)</p>
+<div class="encart attention">
+  <p><strong>Ce message est public.</strong> N’y écrivez <strong>jamais</strong> de numéro de téléphone, de prénom d’enfant, ni de lien complet. Si on vous demande une fiche précise, donnez seulement son <strong>identifiant</strong> (10 caractères après « ?i= »), sans la partie après le #.</p>
+</div>
+
+<h2>Hébergement</h2>
+<ul>
+  <li><strong>Pages du site :</strong> GitHub Pages — GitHub, Inc. (États-Unis), <a href="https://github.com" rel="noopener noreferrer">github.com</a>.</li>
+  <li><strong>Fiches chiffrées :</strong> Supabase (serveurs en France, région de Paris), <a href="https://supabase.com" rel="noopener noreferrer">supabase.com</a>.</li>
+</ul>
+
+<h2>Licence et crédits</h2>
+<ul>
+  <li>Le code et les textes sont publiés sous licence <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.fr" rel="noopener noreferrer">CC BY-NC 4.0</a> (réutilisation libre avec mention de l’auteur, sans usage commercial).</li>
+  <li>Auteur : Tom Rougeaud.</li>
+  <li>Réalisé avec l’aide de l’IA : Claude (modèle Claude Sonnet 5.5), de la société Anthropic.</li>
+</ul>
+
+<h2>Responsabilité</h2>
+<p>SOS Enfant est un service gratuit proposé <strong>tel quel</strong>, sans garantie. Il est une aide supplémentaire et <strong>ne remplace en aucun cas la surveillance d’un adulte</strong>. Son bon fonctionnement dépend du téléphone de la personne qui scanne, de sa connexion internet, de l’état de la puce et de l’exactitude des informations saisies. Les parents restent responsables des informations qu’ils enregistrent.</p>
+<p>Les pages d’information sont rédigées de bonne foi pour expliquer simplement le fonctionnement. Elles ne sont pas un avis juridique.</p>
+
+<h2>Accessibilité</h2>
+<p>Les pages utilisent un texte lisible, des contrastes élevés, de grands boutons et s’adaptent au téléphone comme à l’ordinateur. Si vous rencontrez un problème, signalez-le via le contact ci-dessus.</p>
+
+<h2>Version</h2>
+<p>Pages d’information : version 4.0.0 — 9 décembre 2026.</p>
+<div class="nav-bas"><a class="gros c1" href="../confidentialite/">Confidentialité et données<small>Ce qui est fait de vos informations</small></a><a class="gros c2" href="../">Retour à l’accueil<small>Voir toutes les étapes</small></a></div>
+</main>
+<nav class="pied" aria-label="Informations">
+  <a href="../confidentialite/">Confidentialité et données</a>
+  <a href="../mentions/">Mentions légales et contact</a>
+  <a href="../">Accueil</a>
+  <p style="margin:8px 0 0">Gratuit · sans publicité · sans compte · Conçu par Tom Rougeaud · Licence CC BY-NC 4.0<br>Réalisé avec l’aide de l’IA (Claude Sonnet 5.5, Anthropic)</p>
+</nav>
+</body>
+</html>

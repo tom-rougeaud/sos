@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<!--
+Projet : SOS Enfant — pages d’information  ·  Version : 4.0.0  ·  Date : 09/12/2026
+Auteur : Tom Rougeaud  ·  Licence : CC BY-NC 4.0
+Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1e2a3a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>SOS Enfant — comment fonctionne une puce NFC</title>
+<meta name="description" content="La puce NFC expliquée simplement : téléphones compatibles, internet, localisation, et les raisons possibles d’un échec.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SOS Enfant — comment fonctionne une puce NFC">
+<meta property="og:description" content="La puce NFC expliquée simplement : téléphones compatibles, internet, localisation, et les raisons possibles d’un échec.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3CclipPath%20id='c'%3E%3Crect%20width='64'%20height='64'%20rx='14'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg%20clip-path='url%28%23c%29'%3E%3Crect%20width='64'%20height='64'%20fill='%23fbf3e4'/%3E%3Cpath%20d='M0%200h32L0%2032z'%20fill='%23e8a87c'/%3E%3Cpath%20d='M64%200v32L32%200z'%20fill='%237fb7be'/%3E%3Cpath%20d='M0%2064V32l32%2032z'%20fill='%23c9b6e4'/%3E%3Cpath%20d='M64%2064H32l32-32z'%20fill='%23f2d16b'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='21'%20fill='%23ffffff'/%3E%3Cpath%20d='M32%2015c-7.2%200-12.5%205.3-12.5%2012%200%208.6%2012.5%2021%2012.5%2021s12.5-12.4%2012.5-21c0-6.700-5.300-12-12.500-12z'%20fill='%232f5fa7'/%3E%3Ccircle%20cx='32'%20cy='27'%20r='5'%20fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f6f1e7;color:#1e2a3a;font-size:17px;line-height:1.55;
+  padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.rayures{height:10px;background:linear-gradient(90deg,#e8a87c 0 25%,#7fb7be 25% 50%,#c9b6e4 50% 75%,#f2d16b 75% 100%)}
+.haut{background:#1e2a3a;color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.haut a{color:#fff;text-decoration:none;font-weight:700}
+.haut .marque{font-size:1.1rem}
+.haut .retour{font-size:.95rem;border:2px solid #fff;border-radius:999px;padding:6px 14px;min-height:40px;display:inline-flex;align-items:center}
+main{max-width:720px;margin:0 auto;padding:18px 16px 8px}
+h1{font-size:1.6rem;line-height:1.25;margin:6px 0 10px}
+h2{font-size:1.2rem;margin:26px 0 8px;color:#2f4e73}
+h3{font-size:1.05rem;margin:16px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin:5px 0}
+a{color:#2f5fa7}
+.intro{font-size:1.08rem;color:#3d4f66}
+.rassure{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.rassure li{background:#fff;border:2px solid #c5ccd6;border-radius:999px;padding:6px 12px;font-size:.92rem;font-weight:600;margin:0}
+/* Gros boutons colorés (zone tactile large) */
+.boutons{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:16px 0}
+@media (min-width:700px){.boutons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.gros{display:block;min-height:68px;padding:14px 18px;border-radius:18px;color:#fff;text-decoration:none;font-weight:800;font-size:1.12rem;line-height:1.3;
+  box-shadow:0 4px 0 rgba(0,0,0,.16)}
+a.gros small{display:block;font-weight:500;font-size:.9rem;opacity:.95;margin-top:2px}
+a.gros:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d99a00;outline-offset:3px}
+.c1{background:#2f5fa7}.c2{background:#23737f}.c3{background:#6b4fa0}.c4{background:#1f7a5c}.c5{background:#a85a1c}
+.large{grid-column:1/-1}
+.encart{background:#fff;border-left:8px solid #7fb7be;border-radius:12px;padding:12px 14px;margin:14px 0}
+.encart.attention{border-left-color:#c0583b;background:#fff7f3}
+.encart.astuce{border-left-color:#e0a82e;background:#fffaf0}
+.encart p:last-child,.encart ul:last-child{margin-bottom:0}
+details{background:#fff;border:1px solid #c5ccd6;border-radius:14px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:#2f4e73;min-height:36px;display:flex;align-items:center}
+details[open]>summary{margin-bottom:6px}
+.etapes{list-style:none;padding:0;counter-reset:e}
+.etapes li{counter-increment:e;position:relative;padding:8px 8px 8px 52px;margin:8px 0;background:#fff;border-radius:14px;border:1px solid #dde3ea;min-height:48px}
+.etapes li::before{content:counter(e);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:#2f5fa7;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+dl{margin:0 0 12px}
+dt{font-weight:700;margin-top:10px}
+dd{margin:2px 0 0}
+.nav-bas{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:22px 0 6px}
+@media (min-width:700px){.nav-bas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pied{max-width:720px;margin:10px auto 0;padding:14px 16px;border-top:2px solid #dde3ea;font-size:.92rem;color:#3d4f66;text-align:center}
+.pied a{display:inline-block;margin:4px 8px;min-height:32px}
+.mot{font-weight:700;background:#fff3c4;border-radius:6px;padding:0 4px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="rayures" aria-hidden="true"></div>
+<div class="haut">
+  <a class="marque" href="../">SOS Enfant</a>
+  <a class="retour" href="../">← Accueil</a>
+</div>
+<main>
+
+<h1>Comment ça marche ? La puce NFC expliquée simplement</h1>
+
+<h2>C’est quoi, une puce NFC ?</h2>
+<p>Un petit autocollant, une carte ou un porte-clés qui contient une <strong>minuscule antenne</strong>. Elle ne contient qu’une chose : <strong>une adresse internet</strong>, comme un lien.</p>
+<ul>
+  <li><strong>Pas de pile</strong> et rien à recharger : le téléphone lui donne l’énergie, au moment de l’approcher.</li>
+  <li><strong>Pas de GPS</strong> : la puce ne sait pas où elle est.</li>
+  <li><strong>Pas d’ondes en permanence</strong> : elle ne fait rien tant qu’un téléphone n’est pas collé contre elle (environ 1 à 4 cm).</li>
+  <li>Pense-la comme un <strong>QR code</strong> qu’on lit en approchant son téléphone, sans prendre de photo.</li>
+</ul>
+
+<h2>Que se passe-t-il quand on la scanne ?</h2>
+<ol class="etapes">
+  <li>On <strong>approche le haut du dos du téléphone</strong> de la puce. Pas besoin de toucher un bouton.</li>
+  <li>Le téléphone <strong>lit l’adresse</strong> écrite dans la puce.</li>
+  <li>Il <strong>ouvre la page</strong> (sur iPhone, une notification peut apparaître : il faut la toucher).</li>
+  <li>La page se <strong>charge depuis internet</strong> et affiche la fiche de l’enfant.</li>
+</ol>
+
+<h2>Quels téléphones ?</h2>
+<dl>
+  <dt>iPhone récent (XR, XS, 11 et suivants, SE 2e génération et suivants)</dt>
+  <dd>Lecture <strong>automatique</strong> : aucune appli à installer. Il suffit d’approcher le <strong>haut de l’arrière</strong> du téléphone, écran allumé.</dd>
+  <dt>iPhone 8 et X</dt>
+  <dd>Il faut d’abord ajouter « <strong>Lecteur d’étiquettes NFC</strong> » au Centre de contrôle, puis le toucher avant de scanner.</dd>
+  <dt>iPhone plus ancien</dt>
+  <dd>Ne peut pas lire la puce.</dd>
+  <dt>Téléphone Android</dt>
+  <dd>La plupart des modèles récents savent le faire. Le <strong>NFC doit être activé</strong> dans les Réglages (parfois dans « Connexions »). L’antenne est souvent <strong>au centre ou en haut du dos</strong>.</dd>
+</dl>
+<p class="encart astuce">Source pour les iPhone : la liste officielle d’Apple des modèles qui prennent en charge le lecteur d’étiquettes NFC.</p>
+
+<h2>Ce qu’il faut pour que ça marche</h2>
+<ul>
+  <li>Un téléphone <strong>avec le NFC activé</strong> (celui de la personne qui aide, pas celui du parent).</li>
+  <li>Une <strong>connexion internet</strong> (4G, 5G ou Wi-Fi) sur ce téléphone : la fiche est chargée depuis internet.</li>
+  <li>Pour le bouton « position » : la <strong>localisation</strong> activée et autorisée. Sinon, le bouton « SMS sans GPS » fait le même travail sans la position.</li>
+  <li>Un téléphone <strong>déverrouillé</strong> est plus simple (certains Android l’exigent).</li>
+</ul>
+
+<h2>Pourquoi ça peut ne pas marcher ?</h2>
+<details>
+  <summary>Il n’y a pas internet</summary>
+  <p>La fiche est stockée sur internet. Sans connexion, la page affiche « Connexion impossible » et un bouton « Réessayer ». <strong>Elle ne peut pas montrer le numéro sans internet.</strong></p>
+  <p>Que faire : se rapprocher d’un Wi-Fi (commerce, mairie), activer les données mobiles, ou demander le <strong>partage de connexion</strong> d’un autre téléphone.</p>
+</details>
+<details>
+  <summary>Le NFC est éteint ou le téléphone ne réagit pas</summary>
+  <p>Activer le NFC dans les Réglages. Retirer une coque épaisse ou une carte glissée derrière le téléphone. Bouger lentement le téléphone sur la puce : l’antenne n’est pas au même endroit selon les modèles.</p>
+</details>
+<details>
+  <summary>La puce est collée sur du métal</summary>
+  <p>Le métal bloque la lecture (clés, boîtier métallique, certains sacs). Placer la puce loin du métal, ou acheter une puce « anti-métal ».</p>
+</details>
+<details>
+  <summary>La page dit « Accès restreint » ou « Lien incomplet »</summary>
+  <p>Le lien écrit sur la puce est incomplet ou ancien. Le parent doit <strong>réécrire la puce</strong> avec le lien donné par l’éditeur, en un seul enregistrement de type « URL ».</p>
+</details>
+<details>
+  <summary>La page dit « Cette fiche n’existe plus »</summary>
+  <p>Le parent a retiré la fiche de l’hébergement. Il doit en créer une nouvelle et réécrire la puce.</p>
+</details>
+<details>
+  <summary>Le bouton « position » ne marche pas</summary>
+  <p>La localisation est éteinte ou refusée, ou le signal est faible (bâtiment, sous-sol). Utiliser le bouton « <strong>SMS sans GPS</strong> » : le message part quand même.</p>
+</details>
+<details>
+  <summary>Les boutons d’appel et de SMS</summary>
+  <p>L’appel et le SMS passent par le <strong>réseau mobile</strong> du téléphone, sans internet. Mais il faut d’abord que la page se soit affichée, donc qu’il y ait eu internet au moment du scan.</p>
+</details>
+
+<div class="encart astuce">
+  <strong>Testez avant la rentrée :</strong> scannez la puce avec <strong>deux téléphones différents</strong> (un iPhone et un Android si possible), puis essayez une fois sans internet pour voir le message.
+</div>
+<div class="nav-bas"><a class="gros c3" href="../acheter/">Suite : où trouver une puce ?<small>Quoi taper sur les sites de vente</small></a><a class="gros c5" href="../enfant/">Ce que mon enfant doit savoir<small>Trois gestes à lui apprendre</small></a></div>
+</main>
+<nav class="pied" aria-label="Informations">
+  <a href="../confidentialite/">Confidentialité et données</a>
+  <a href="../mentions/">Mentions légales et contact</a>
+  <a href="../">Accueil</a>
+  <p style="margin:8px 0 0">Gratuit · sans publicité · sans compte · Conçu par Tom Rougeaud · Licence CC BY-NC 4.0<br>Réalisé avec l’aide de l’IA (Claude Sonnet 5.5, Anthropic)</p>
+</nav>
+</body>
+</html>

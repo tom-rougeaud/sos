@@ -4,7 +4,8 @@ Outil pour fabriquer des fiches d’urgence ouvertes au scan d’une puce NFC (r
 
 - `editeur/` : l’éditeur (thèmes colorés, genre, textes automatiques, aperçu, publication).
 - `v/` : le lecteur, page affichée quand on scanne la puce.
-- `index.html` : page d’accueil neutre.
+- `index.html` et dossiers `mission/`, `nfc/`, `enfant/`, `acheter/`, `confidentialite/`, `mentions/` : pages d’information pour les parents (à quoi ça sert, fonctionnement, achat d’une puce, données, mentions légales).
+- `sitemap.xml` : plan des pages d’information.
 
 Les fiches sont chiffrées sur l’appareil avant d’être envoyées : l’hébergement ne garde que du texte illisible. Aucune donnée personnelle n’est écrite dans ce dépôt.
 

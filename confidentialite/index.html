@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<!--
+Projet : SOS Enfant — pages d’information  ·  Version : 4.0.0  ·  Date : 09/12/2026
+Auteur : Tom Rougeaud  ·  Licence : CC BY-NC 4.0
+Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1e2a3a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>SOS Enfant — confidentialité et données personnelles</title>
+<meta name="description" content="Quelles données, où, combien de temps, chiffrement, moteurs de recherche et robots, vos droits.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SOS Enfant — confidentialité et données personnelles">
+<meta property="og:description" content="Quelles données, où, combien de temps, chiffrement, moteurs de recherche et robots, vos droits.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3CclipPath%20id='c'%3E%3Crect%20width='64'%20height='64'%20rx='14'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg%20clip-path='url%28%23c%29'%3E%3Crect%20width='64'%20height='64'%20fill='%23fbf3e4'/%3E%3Cpath%20d='M0%200h32L0%2032z'%20fill='%23e8a87c'/%3E%3Cpath%20d='M64%200v32L32%200z'%20fill='%237fb7be'/%3E%3Cpath%20d='M0%2064V32l32%2032z'%20fill='%23c9b6e4'/%3E%3Cpath%20d='M64%2064H32l32-32z'%20fill='%23f2d16b'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='21'%20fill='%23ffffff'/%3E%3Cpath%20d='M32%2015c-7.2%200-12.5%205.3-12.5%2012%200%208.6%2012.5%2021%2012.5%2021s12.5-12.4%2012.5-21c0-6.700-5.300-12-12.500-12z'%20fill='%232f5fa7'/%3E%3Ccircle%20cx='32'%20cy='27'%20r='5'%20fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f6f1e7;color:#1e2a3a;font-size:17px;line-height:1.55;
+  padding-bottom:max(24px,env(safe-area-inset-bottom))}
+.rayures{height:10px;background:linear-gradient(90deg,#e8a87c 0 25%,#7fb7be 25% 50%,#c9b6e4 50% 75%,#f2d16b 75% 100%)}
+.haut{background:#1e2a3a;color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.haut a{color:#fff;text-decoration:none;font-weight:700}
+.haut .marque{font-size:1.1rem}
+.haut .retour{font-size:.95rem;border:2px solid #fff;border-radius:999px;padding:6px 14px;min-height:40px;display:inline-flex;align-items:center}
+main{max-width:720px;margin:0 auto;padding:18px 16px 8px}
+h1{font-size:1.6rem;line-height:1.25;margin:6px 0 10px}
+h2{font-size:1.2rem;margin:26px 0 8px;color:#2f4e73}
+h3{font-size:1.05rem;margin:16px 0 6px}
+p{margin:0 0 12px}
+ul,ol{margin:0 0 12px;padding-left:22px}
+li{margin:5px 0}
+a{color:#2f5fa7}
+.intro{font-size:1.08rem;color:#3d4f66}
+.rassure{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
+.rassure li{background:#fff;border:2px solid #c5ccd6;border-radius:999px;padding:6px 12px;font-size:.92rem;font-weight:600;margin:0}
+/* Gros boutons colorés (zone tactile large) */
+.boutons{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:16px 0}
+@media (min-width:700px){.boutons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+a.gros{display:block;min-height:68px;padding:14px 18px;border-radius:18px;color:#fff;text-decoration:none;font-weight:800;font-size:1.12rem;line-height:1.3;
+  box-shadow:0 4px 0 rgba(0,0,0,.16)}
+a.gros small{display:block;font-weight:500;font-size:.9rem;opacity:.95;margin-top:2px}
+a.gros:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d99a00;outline-offset:3px}
+.c1{background:#2f5fa7}.c2{background:#23737f}.c3{background:#6b4fa0}.c4{background:#1f7a5c}.c5{background:#a85a1c}
+.large{grid-column:1/-1}
+.encart{background:#fff;border-left:8px solid #7fb7be;border-radius:12px;padding:12px 14px;margin:14px 0}
+.encart.attention{border-left-color:#c0583b;background:#fff7f3}
+.encart.astuce{border-left-color:#e0a82e;background:#fffaf0}
+.encart p:last-child,.encart ul:last-child{margin-bottom:0}
+details{background:#fff;border:1px solid #c5ccd6;border-radius:14px;padding:10px 14px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;color:#2f4e73;min-height:36px;display:flex;align-items:center}
+details[open]>summary{margin-bottom:6px}
+.etapes{list-style:none;padding:0;counter-reset:e}
+.etapes li{counter-increment:e;position:relative;padding:8px 8px 8px 52px;margin:8px 0;background:#fff;border-radius:14px;border:1px solid #dde3ea;min-height:48px}
+.etapes li::before{content:counter(e);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:#2f5fa7;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+dl{margin:0 0 12px}
+dt{font-weight:700;margin-top:10px}
+dd{margin:2px 0 0}
+.nav-bas{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:22px 0 6px}
+@media (min-width:700px){.nav-bas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pied{max-width:720px;margin:10px auto 0;padding:14px 16px;border-top:2px solid #dde3ea;font-size:.92rem;color:#3d4f66;text-align:center}
+.pied a{display:inline-block;margin:4px 8px;min-height:32px}
+.mot{font-weight:700;background:#fff3c4;border-radius:6px;padding:0 4px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="rayures" aria-hidden="true"></div>
+<div class="haut">
+  <a class="marque" href="../">SOS Enfant</a>
+  <a class="retour" href="../">← Accueil</a>
+</div>
+<main>
+
+<h1>Confidentialité et données</h1>
+<p class="intro">Ici, tout ce qui est fait de vos données, expliqué simplement. Mise à jour : 9 décembre 2026.</p>
+
+<h2>En bref</h2>
+<ul>
+  <li>Le prénom et le numéro sont <strong>chiffrés sur votre appareil</strong> avant d’être envoyés.</li>
+  <li>L’hébergement ne garde que du <strong>texte illisible</strong>. Même le créateur du site ne peut pas le lire.</li>
+  <li><strong>Aucun cookie, aucune publicité, aucune statistique de visite.</strong></li>
+  <li>Vous pouvez <strong>retirer votre fiche</strong> à tout moment, d’un bouton.</li>
+  <li>Un point à retenir : <strong>qui possède le lien complet peut lire la fiche.</strong> Gardez-le privé.</li>
+</ul>
+
+<h2>Qui est responsable ?</h2>
+<p>Tom Rougeaud, enseignant, à titre personnel et sans but commercial. Pour le joindre : page <a href="../mentions/">Mentions légales et contact</a>.</p>
+
+<h2>Quelles données, et pourquoi ?</h2>
+<details open>
+  <summary>Données envoyées à l’hébergement (chiffrées)</summary>
+  <ul>
+    <li><strong>Prénom de l’enfant</strong> : pour titrer la fiche.</li>
+    <li><strong>Nom de la personne à joindre</strong> et son rôle (signature) : pour que le passant sache qui il appelle.</li>
+    <li><strong>Numéro de téléphone</strong> : pour le bouton d’appel et le SMS.</li>
+    <li><strong>Messages</strong> affichés et textes du SMS, et le <strong>thème</strong> de couleurs.</li>
+  </ul>
+  <p>Ces informations servent uniquement à afficher la fiche quand la puce est scannée. Elles ne sont ni vendues, ni utilisées pour autre chose.</p>
+</details>
+<details>
+  <summary>Données qui restent sur votre appareil</summary>
+  <ul>
+    <li>Le <strong>genre</strong> choisi, le style de texte et vos brouillons.</li>
+    <li>La <strong>clé de déchiffrement</strong> et le <strong>code de modification</strong> de chaque fiche.</li>
+    <li>Votre éditeur les garde dans le stockage de votre navigateur. Ce n’est pas un cookie de suivi : il sert seulement à retrouver vos fiches.</li>
+  </ul>
+</details>
+<details>
+  <summary>Données techniques gardées pour éviter les abus</summary>
+  <p>À la création d’une fiche, le service garde une <strong>empreinte</strong> (une version brouillée, non lisible) de l’adresse internet de l’appareil, avec la date. Elle sert à limiter le nombre de fiches créées par heure (60 au plus par connexion). Elle est conservée avec la fiche.</p>
+</details>
+
+<h2>Où sont-elles ?</h2>
+<dl>
+  <dt>Les fiches chiffrées</dt>
+  <dd>Chez <strong>Supabase</strong>, sur des serveurs situés en <strong>France (région de Paris)</strong>.</dd>
+  <dt>Les pages du site</dt>
+  <dd>Chez <strong>GitHub Pages</strong> (GitHub, société américaine, filiale de Microsoft). GitHub peut voir l’adresse internet des visiteurs, comme tout hébergeur de sites, et la garder dans ses journaux techniques.</dd>
+</dl>
+
+<h2>Comment le chiffrement protège</h2>
+<p>Avant l’envoi, votre navigateur « enferme » la fiche avec une <strong>clé</strong> tirée au hasard. Cette clé est écrite <strong>à la fin du lien</strong> de la puce, après le signe #. <strong>Le navigateur ne l’envoie jamais à aucun serveur.</strong></p>
+<ul>
+  <li>L’hébergement ne reçoit que la fiche enfermée. Il ne peut pas l’ouvrir.</li>
+  <li>Le téléphone qui scanne la puce reçoit la fiche enfermée, puis l’ouvre lui-même avec la clé du lien.</li>
+</ul>
+<div class="encart attention">
+  <p><strong>La limite à connaître :</strong> le lien contient la clé. Toute personne qui a le <strong>lien complet</strong> peut lire la fiche. Ne le publiez pas, ne l’envoyez pas sur les réseaux sociaux ni dans un groupe. Si le lien fuit : retirez la fiche de l’hébergement (bouton « Retirer » dans l’éditeur), créez-en une nouvelle et réécrivez la puce.</p>
+  <p>Quelqu’un qui <strong>scanne la puce</strong> (ou la copie) obtient aussi le lien. C’est voulu : c’est ce qui permet d’aider l’enfant.</p>
+</div>
+
+<h2>Qui voit quoi ?</h2>
+<dl>
+  <dt>Vous</dt><dd>Tout, avec votre appareil.</dd>
+  <dt>La personne qui scanne la puce</dt><dd>La fiche (prénom, numéro, message), sur son téléphone, le temps de la page.</dd>
+  <dt>Supabase (hébergement des fiches)</dt><dd>Du texte illisible, une date, un identifiant au hasard.</dd>
+  <dt>GitHub (hébergement du site)</dt><dd>L’adresse internet des visiteurs et les pages demandées. Jamais la clé.</dd>
+  <dt>Le créateur du site</dt><dd>Ne peut pas lire les fiches : il n’a pas les clés.</dd>
+</dl>
+
+<h2>Combien de temps ?</h2>
+<p>La fiche reste en ligne <strong>jusqu’à ce que vous la retiriez</strong>. Il n’y a pas, pour l’instant, de suppression automatique. Pensez à retirer les fiches qui ne servent plus (fin d’année, enfant plus concerné).</p>
+
+<h2>Cookies, publicités, statistiques</h2>
+<p><strong>Aucun.</strong> Aucun traceur, aucune police ou image chargée depuis un autre site, aucun outil de mesure d’audience.</p>
+
+<h2>Google, les moteurs de recherche et les robots</h2>
+<ul>
+  <li>Les pages de <strong>lecture</strong> (celles qui s’ouvrent au scan) et l’<strong>éditeur</strong> demandent aux moteurs de recherche de <strong>ne pas les référencer</strong> (consigne « noindex »).</li>
+  <li>Il n’existe <strong>aucun lien public</strong> vers vos fiches : l’adresse n’est que sur la puce.</li>
+  <li>Même si un robot ouvrait la page sans la clé, il ne verrait <strong>aucun prénom ni numéro</strong> : ils n’existent pas dans le code de la page. Ils sont chiffrés ailleurs.</li>
+  <li>Ces <strong>pages d’information</strong> (accueil, mission…) peuvent, elles, être référencées : elles ne contiennent aucune donnée personnelle.</li>
+  <li>Limite honnête : la consigne « noindex » est une demande. Les robots sérieux la respectent, pas tous. C’est pourquoi le contenu est chiffré.</li>
+</ul>
+
+<h2>Position GPS</h2>
+<p>La position n’est demandée que quand la personne qui aide touche le bouton « Envoyer ma position par SMS ». Elle est écrite dans le SMS (lien vers une carte) et part avec <strong>son</strong> application de SMS. <strong>Le site ne la reçoit pas et ne la garde pas.</strong></p>
+
+<h2>Bouton « Traduire »</h2>
+<p>Sur la fiche, un bouton replié permet de traduire le message d’accueil. Si le téléphone sait traduire seul, cela se fait sur l’appareil. Sinon, <strong>seulement si la personne touche le bouton</strong>, le message d’accueil est envoyé à Google Traduction. Ce message ne contient ni prénom ni numéro, sauf si vous les avez écrits vous-même dedans.</p>
+
+<h2>Vos droits</h2>
+<p>Vous pouvez demander l’accès, la correction, l’effacement de vos données, ou vous opposer à leur usage (règlement européen RGPD).</p>
+<ul>
+  <li><strong>Corriger ou effacer :</strong> directement dans l’éditeur, avec « Mettre à jour la fiche en ligne » ou « Retirer de l’hébergement ». C’est immédiat.</li>
+  <li><strong>Vous avez perdu votre code de modification</strong> (appareil changé, sauvegarde perdue) : écrivez via la page <a href="../mentions/">Mentions légales et contact</a> en donnant <strong>seulement l’identifiant de la fiche</strong> (les 10 caractères après « ?i= » dans le lien). <strong>Ne donnez jamais la partie après le #.</strong></li>
+  <li>Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la <strong>CNIL</strong> (cnil.fr).</li>
+</ul>
+
+<h2>Enfants et accord des familles</h2>
+<p>Une fiche concerne un enfant. Elle doit être créée <strong>à l’initiative de son parent ou représentant légal</strong>. Les enseignants et éducateurs qui créent des fiches pour une classe doivent informer les familles et recueillir leur accord avant d’y mettre un nom ou un numéro.</p>
+
+<h2>Bons réflexes</h2>
+<ul>
+  <li>Gardez le lien privé. Ne le postez pas.</li>
+  <li>La <strong>sauvegarde</strong> (fichier JSON) et la <strong>liste de liens</strong> (fichier CSV) donnent accès à vos fiches : rangez-les en lieu sûr et supprimez-les quand vous n’en avez plus besoin.</li>
+  <li>Avec un fichier Excel de classe : supprimez-le dès que les puces sont écrites.</li>
+</ul>
+
+<h2>Changements</h2>
+<p>Cette page sera mise à jour si le fonctionnement change. Date de la dernière mise à jour : 9 décembre 2026.</p>
+<div class="nav-bas"><a class="gros c2" href="../mentions/">Mentions légales et contact<small>Qui fait ce site, comment écrire</small></a><a class="gros c1" href="../">Retour à l’accueil<small>Voir toutes les étapes</small></a></div>
+</main>
+<nav class="pied" aria-label="Informations">
+  <a href="../confidentialite/">Confidentialité et données</a>
+  <a href="../mentions/">Mentions légales et contact</a>
+  <a href="../">Accueil</a>
+  <p style="margin:8px 0 0">Gratuit · sans publicité · sans compte · Conçu par Tom Rougeaud · Licence CC BY-NC 4.0<br>Réalisé avec l’aide de l’IA (Claude Sonnet 5.5, Anthropic)</p>
+</nav>
+</body>
+</html>

@@ -59,6 +59,8 @@ summary{cursor:pointer;font-weight:700;color:var(--ardoise);min-height:32px}
 .etapes{margin:8px 0 8px 20px;padding:0}
 .etapes li{margin:6px 0}
 .bloc-lien{background:#eef5f1;border:2px solid var(--ok);border-radius:var(--rayon);padding:12px;margin-top:10px}
+.guide{background:#fff3c4;border-bottom:2px solid #e0a82e;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.guide a.lienbtn{background:#fff;margin:0}
 a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-weight:700;text-decoration:none;margin:2px 0}
 .groupe-liste{list-style:none;margin:8px 0;padding:0}
 .groupe-liste li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #dde3ea;padding:6px 0}
@@ -81,6 +83,11 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
   <h1>Éditeur de fiches NFC d’urgence</h1>
   <button type="button" id="btnNouveau" class="ajout" aria-label="Ajouter une fiche"><span aria-hidden="true">+</span> Ajouter une fiche</button>
 </header>
+
+<div class="guide" role="note">
+  <span><strong>Première visite ?</strong> Lisez d’abord le guide : à quoi ça sert, comment ça marche, où trouver une puce.</span>
+  <a class="lienbtn" href="../">📖 Lire le guide</a>
+</div>
 
 <main>
 <!-- ===== SECTION : Formulaire ===== -->
@@ -229,6 +236,8 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
     <button type="button" id="btnCopierLien" class="principal">Copier le lien</button>
   </div>
 
+  <p class="aide"><strong>Ce qui est envoyé :</strong> la fiche est chiffrée sur votre appareil, l’hébergement ne garde que du texte illisible. <strong>Gardez le lien privé</strong> : qui l’a peut lire la fiche. <a href="../confidentialite/" target="_blank" rel="noopener">En savoir plus sur vos données</a></p>
+
   <details id="aideNFC">
     <summary>Comment écrire le lien sur la puce ou la carte NFC ?</summary>
     <ol class="etapes">
@@ -265,6 +274,7 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
     </div>
   </details>
   <p class="aide" id="message" role="status" aria-live="polite"></p>
+  <p class="aide"><a href="../">Guide</a> · <a href="../confidentialite/" target="_blank" rel="noopener">Confidentialité et données</a> · <a href="../mentions/" target="_blank" rel="noopener">Mentions légales et contact</a></p>
 </section>
 </main>
 
@@ -939,6 +949,8 @@ h1{font-size:1.8rem;margin-bottom:12px;color:var(--text);word-break:break-word}
 .return-tip{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);border:2px dashed var(--accent);color:var(--text);font-size:.9rem;line-height:1.45;text-align:left}
 .signature{margin-top:22px;padding-top:14px;border-top:3px dotted var(--accent);font-size:.95rem;color:var(--muted)}
 .hidden{display:none}
+.apropos{margin:14px 0 0;font-size:.8rem}
+.apropos a{color:inherit;opacity:.75}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 .ico{flex:none}
 .trad{margin-top:14px;border:2px solid var(--accent);border-radius:14px;background:var(--bg);text-align:left}
@@ -994,6 +1006,7 @@ h1{font-size:1.8rem;margin-bottom:12px;color:var(--text);word-break:break-word}
   </div>
 
   <div class="signature hidden" id="signature-zone">Signé <strong id="display-signature"></strong></div>
+  <p class="apropos"><a href="../" target="_blank" rel="noopener noreferrer">Qu’est-ce que cette fiche ?</a></p>
 </div>
 
 <script>
