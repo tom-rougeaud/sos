@@ -267,8 +267,8 @@ function proposerTextes(prenom, genre, style){
   };
   return {
     messageAffiche: messages[style] || messages.simple,
-    texteSMSBase:'(' + etiquette + ') Je suis ' + perdu + ', quelqu’un a scanné ma puce, rappelle ce numéro, je me trouve ici : ',
-    texteSMSSansGPS:'(' + etiquette + ') : Je suis ' + perdu + ', quelqu’un a scanné ma puce. Rappelle vite ce numéro. (position GPS indisponible).'
+    texteSMSBase:'(' + etiquette + ') Je suis ' + perdu + ', quelqu’un a scanné ma fiche contact d’urgence, rappelle ce numéro, je me trouve ici : ',
+    texteSMSSansGPS:'(' + etiquette + ') : Je suis ' + perdu + ', quelqu’un a scanné ma fiche contact d’urgence. Rappelle vite ce numéro. (position GPS indisponible).'
   };
 }
 
@@ -458,7 +458,7 @@ function appliquerTextes(){
 function construireURL(cfg){
   const base = champ('urlBase').value.trim();
   if (!base) return '';
-  return base + (base.includes('?') ? '&' : '?') + encodeURIComponent(cfg.parametreCle || 'k') + '=' + encodeURIComponent(cfg.cleAleatoire);
+  return base + (base.includes('?') ? '&' : '?') + encodeURIComponent(cfg.parametreCle || 'k') + '=' + encodeURIComponent(cfg.cleAleatoire) + '&scan=OK';
 }
 function majCompteur(){
   const n = champ('texteSMSBase').value.length;
@@ -467,8 +467,8 @@ function majCompteur(){
 }
 /* Adresse du lecteur : dossier « v » à côté du dossier de l’éditeur (aucune adresse écrite en dur). */
 function baseLecteur(){ return new URL('../v/', window.location.href).href; }
-/* Lien complet pour la puce : lecteur + ?i=identifiant + #clé. */
-function lienDe(p){ return baseLecteur() + '?i=' + p.serveurId + '#' + p.cle; }
+/* Lien complet pour la puce : lecteur + ?i=identifiant + &scan=OK + #clé. */
+function lienDe(p){ return baseLecteur() + '?i=' + p.serveurId + '&scan=OK#' + p.cle; }
 
 /* Met à jour l’état de publication et le lien affiché. */
 function majPublication(){
@@ -653,7 +653,7 @@ h1{font-size:1.8rem;margin-bottom:12px;color:var(--text);word-break:break-word}
 
   <!-- Message si quelqu’un ouvre l’adresse sans la bonne clé -->
   <div id="locked-zone" class="hidden">
-    <p class="status">Accès restreint. Veuillez scanner la puce NFC physique pour activer les options de contact.</p>
+    <p class="status">Accès restreint. Veuillez scanner la puce NFC physique (fiche contact d’urgence) pour afficher les informations et les options de contact.</p>
   </div>
 
   <div class="signature">Signé <strong id="display-signature"></strong></div>
@@ -742,19 +742,26 @@ function decodageTagData(chaine) {
 const TAG_CONFIG = decodageTagData(TAG_DATA_OBFUSCATED);
 let dernierTexteAlerte = TAG_CONFIG.texteSMSSansGPS;
 
-document.getElementById("display-name").textContent = TAG_CONFIG.nomEnfant;
-document.getElementById("display-signature").textContent = TAG_CONFIG.signatureParent || TAG_CONFIG.nomParent;
-document.getElementById("display-message").textContent = TAG_CONFIG.messageAffiche;
+/* ===== Contrôle d’accès (clé aléatoire ET « scan=OK » dans l’adresse) =====
+   Ce contrôle filtre seulement l’affichage dans le navigateur : une adresse complète contenant
+   « scan=OK » et la clé reste visible et copiable dans la barre d’adresse d’un site statique.
+   Sans les deux, le nom, le message, la signature et les boutons ne sont jamais écrits dans la page. */
+const urlParams = new URLSearchParams(window.location.search);
+let scanOK = false;
+urlParams.forEach(function (valeur, nom) { if (nom.toLowerCase() === "scan" && valeur.toUpperCase() === "OK") { scanOK = true; } });
+const accesAutorise = scanOK && urlParams.get(TAG_CONFIG.parametreCle) === TAG_CONFIG.cleAleatoire;
 
 const callBtn = document.getElementById("call-btn");
-callBtn.href = "tel:" + TAG_CONFIG.telephone;
-callBtn.textContent = "📞 Appeler le " + TAG_CONFIG.telephoneAffichage;
-
-/* Vérifie la clé aléatoire de l’adresse (ex. ?k=...) ; sinon masque les boutons. */
-const urlParams = new URLSearchParams(window.location.search);
-if (urlParams.get(TAG_CONFIG.parametreCle) !== TAG_CONFIG.cleAleatoire) {
+if (accesAutorise) {
+  document.getElementById("display-name").textContent = TAG_CONFIG.nomEnfant;
+  document.getElementById("display-signature").textContent = TAG_CONFIG.signatureParent || TAG_CONFIG.nomParent;
+  document.getElementById("display-message").textContent = TAG_CONFIG.messageAffiche;
+  callBtn.href = "tel:" + TAG_CONFIG.telephone;
+  callBtn.textContent = "📞 Appeler le " + TAG_CONFIG.telephoneAffichage;
+} else {
   document.getElementById("action-zone").classList.add("hidden");
   document.getElementById("locked-zone").classList.remove("hidden");
+  document.querySelector(".signature").classList.add("hidden");
 }
 
 /* Ouvre un lien tel: ou sms: via un lien temporaire (target _blank) pour ne pas perdre l’onglet actif. */
@@ -1086,7 +1093,7 @@ function montrerMessage(texte, avecBouton) {
   el("locked-text").textContent = texte;
   el("retry-btn").classList.toggle("hidden", !avecBouton);
 }
-function verrouiller() { montrerMessage("Accès restreint. Veuillez scanner la puce NFC physique pour activer les options de contact.", false); }
+function verrouiller() { montrerMessage("Accès restreint. Veuillez scanner la puce NFC physique (fiche contact d’urgence) pour afficher les informations et les options de contact.", false); }
 /* Lien sans identifiant ou sans clé : on le dit clairement plutôt que d’afficher un simple refus. */
 function lienIncomplet() { montrerMessage("Lien incomplet : il manque une partie de l’adresse (identifiant ou clé).", false); }
 
@@ -1195,6 +1202,19 @@ async function copierMessageAlerte() {
   document.body.removeChild(zoneTexte);
 }
 
+/* ===== SECTION : Contrôle « scan=OK » ===== */
+/* Filtre l’affichage dans le navigateur : sans « scan=OK » (majuscules ou minuscules) dans l’adresse,
+   la fiche n’est même pas demandée au service, donc rien de personnel ni aucun bouton n’apparaît.
+   ATTENTION : ce contrôle ne prouve pas un vrai scan. Une adresse complète contenant « scan=OK »
+   reste visible et copiable dans la barre d’adresse (site statique, aucun serveur pour vérifier). */
+function scanPresent() {
+  let ok = false;
+  new URLSearchParams(window.location.search).forEach(function (valeur, nom) {
+    if (nom.toLowerCase() === "scan" && valeur.toUpperCase() === "OK") { ok = true; }
+  });
+  return ok;
+}
+
 /* ===== SECTION : Démarrage ===== */
 /* Lit le lien (?i=identifiant et #clé), récupère la fiche chiffrée, la déchiffre et l’affiche. */
 async function demarrer() {
@@ -1203,6 +1223,7 @@ async function demarrer() {
     if (DONNEES_APERCU.fiche) { afficher(DONNEES_APERCU.fiche); } else { verrouiller(); }
     return;
   }
+  if (!scanPresent()) { verrouiller(); return; }   /* pas de « scan=OK » : on invite à scanner la puce */
   const id = new URLSearchParams(window.location.search).get("i") || "";
   const cle = window.location.hash.slice(1);
   if (!/^[A-Za-z0-9]{8,16}$/.test(id) || !/^[A-Za-z0-9_-]{16,64}$/.test(cle)) { lienIncomplet(); return; }
