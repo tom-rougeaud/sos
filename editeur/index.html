@@ -59,6 +59,11 @@ summary{cursor:pointer;font-weight:700;color:var(--ardoise);min-height:32px}
 .etapes{margin:8px 0 8px 20px;padding:0}
 .etapes li{margin:6px 0}
 .bloc-lien{background:#eef5f1;border:2px solid var(--ok);border-radius:var(--rayon);padding:12px;margin-top:10px}
+a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-weight:700;text-decoration:none;margin:2px 0}
+.groupe-liste{list-style:none;margin:8px 0;padding:0}
+.groupe-liste li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #dde3ea;padding:6px 0}
+.groupe-liste .nom{flex:1;min-width:140px;overflow-wrap:anywhere}
+.groupe-erreurs{color:var(--alerte);font-size:.9rem;margin:6px 0 0;padding-left:18px}
 /* ===== SECTION : Choix du thème ===== */
 .themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
 .theme-carte{border:2px solid #b9c2cd;border-radius:12px;padding:6px;cursor:pointer;margin:0;font-weight:600;font-size:.9rem;background:#fff}
@@ -91,6 +96,24 @@ summary{cursor:pointer;font-weight:700;color:var(--ardoise);min-height:32px}
     </div>
   </fieldset>
 
+  <details id="groupe">
+    <summary>Créer des fiches pour un groupe (classe, sortie…)</summary>
+    <p class="aide">Vous voulez créer plusieurs fiches d’un coup ? Remplissez un tableau, importez-le : une fiche et un lien sont créés par ligne (60 lignes au plus).</p>
+    <ol class="etapes">
+      <li><a class="lienbtn" href="modele-fiches-groupe.xlsx" download>Télécharger le modèle Excel</a> (il contient le mode d’emploi de chaque colonne).</li>
+      <li>Remplissez l’onglet « Fiches », puis enregistrez (Excel .xlsx ou CSV).</li>
+      <li>Choisissez le fichier ici :
+        <input type="file" id="fichierGroupe" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Choisir le fichier rempli (xlsx ou csv)">
+      </li>
+      <li>Vérifiez la liste, puis créez les fiches.</li>
+      <li>Écrivez <strong>un lien par puce</strong> avec NFC Tools (voir « Comment écrire le lien sur la puce » plus bas).</li>
+    </ol>
+    <div id="groupeApercu" aria-live="polite"></div>
+    <button type="button" id="btnCreerGroupe" class="principal" hidden>Créer les fiches</button>
+    <div id="groupeResultat" aria-live="polite"></div>
+    <p class="aide">Seules ces informations sont lues : prénom de l’enfant, genre, rôle, fonction, nom de la personne responsable, téléphone. Elles sont chiffrées dans votre navigateur. Pour des élèves mineurs, informez les familles et recueillez leur accord (RGPD).</p>
+  </details>
+
   <fieldset>
     <legend>Thème de la fiche</legend>
     <div class="themes" id="listeThemes" role="radiogroup" aria-label="Thème de la fiche"></div>
@@ -109,18 +132,26 @@ summary{cursor:pointer;font-weight:700;color:var(--ardoise);min-height:32px}
       </div>
       <p class="aide">Ce choix reste sur votre appareil : il n’est pas envoyé à l’hébergement. « Ne pas préciser » donne des accords neutres : perdu(e).</p>
     </div>
-    <label for="nomParent">Nom du parent responsable</label>
+    <label for="role">Qui répondra au téléphone ?</label>
+    <select id="role">
+      <option value="parent">Parent</option>
+      <option value="enseignant">Enseignant(e)</option>
+      <option value="autre">Autre</option>
+    </select>
+    <label for="fonction">Fonction (facultatif)</label>
+    <input type="text" id="fonction" autocomplete="off" maxlength="40" placeholder="ex. Maman, Papa, Professeur principal, Éducateur">
+    <label for="nomParent">Nom de la personne responsable</label>
     <input type="text" id="nomParent" autocomplete="off" maxlength="60">
     <label for="signatureParent">Signature (affichée en bas de fiche)</label>
     <div class="ligne">
       <input type="text" id="signatureParent" autocomplete="off" maxlength="60">
-      <label class="case"><input type="checkbox" id="synchroSignature" checked> Identique au parent</label>
+      <label class="case"><input type="checkbox" id="synchroSignature" checked> Identique au nom (avec la fonction)</label>
     </div>
   </fieldset>
 
   <fieldset>
     <legend>Contact</legend>
-    <label for="telephoneSaisi">Numéro du parent</label>
+    <label for="telephoneSaisi">Numéro de la personne à joindre</label>
     <input type="text" id="telephoneSaisi" autocomplete="off" inputmode="tel" placeholder="06 00 00 00 00">
     <p class="aide">Converti automatiquement au format international. Les deux champs ci-dessous restent modifiables à la main.</p>
     <label for="telephone">Format international (liens tel: et sms:)</label>
@@ -257,13 +288,25 @@ const DEFAUTS = {
 const ACCORDS = { f:'perdue', m:'perdu', n:'perdu(e)' };
 
 /* Propose les trois textes (message, SMS avec GPS, SMS sans GPS) selon le prénom, le genre et le style. */
-function proposerTextes(prenom, genre, style){
+/* Façon de désigner la personne à joindre selon son rôle (parent, enseignant(e), autre). */
+const CONTACTS = {
+  parent:{ nom:'mes parents', pro:'les' },
+  enseignant:{ nom:'mon enseignant(e)', pro:'l’' },
+  autre:{ nom:'la personne qui s’occupe de moi', pro:'l’' }
+};
+/* Signature : nom, suivi de la fonction entre parenthèses si elle est indiquée. */
+function signatureAuto(nom, fonction){
+  nom = (nom || '').trim(); fonction = (fonction || '').trim();
+  return fonction ? (nom ? nom + ' (' + fonction + ')' : fonction) : nom;
+}
+function proposerTextes(prenom, genre, style, role){
   const perdu = ACCORDS[genre] || ACCORDS.n;
+  const ct = CONTACTS[role] || CONTACTS.parent;
   const etiquette = prenom.trim() ? prenom.trim().toLocaleUpperCase('fr-FR') : 'PRÉNOM';  /* repère au début des SMS */
   const messages = {
-    simple:'Je suis ' + perdu + '. Merci de contacter mes parents et d’envoyer ma position en cliquant sur les boutons. Je vous remercie pour votre aide.',
-    rassurant:'Bonjour, je suis ' + perdu + '. Merci de rester avec moi et de prévenir mes parents : vous pouvez les appeler ou leur envoyer ma position avec les boutons ci-dessous. Merci beaucoup pour votre aide.',
-    court:'Je suis ' + perdu + '. Merci d’appeler mes parents avec le bouton ci-dessous.'
+    simple:'Je suis ' + perdu + '. Merci de contacter ' + ct.nom + ' et d’envoyer ma position en cliquant sur les boutons. Je vous remercie pour votre aide.',
+    rassurant:'Bonjour, je suis ' + perdu + '. Merci de rester avec moi et de prévenir ' + ct.nom + ' : vous pouvez ' + ct.pro + 'appeler ou envoyer ma position avec les boutons ci-dessous. Merci beaucoup pour votre aide.',
+    court:'Je suis ' + perdu + '. Merci d’appeler ' + ct.nom + ' avec le bouton ci-dessous.'
   };
   return {
     messageAffiche: messages[style] || messages.simple,
@@ -310,6 +353,7 @@ let secours = {};          /* repli en mémoire si localStorage est indisponible
 let themeChoisi = THEME_DEFAUT;
 let genre = 'n';           /* f, m ou n : reste sur l’appareil */
 let styleTexte = 'simple'; /* style des textes proposés */
+let role = 'parent';        /* parent, enseignant ou autre : reste sur l’appareil */
 let autoTextes = true;     /* vrai tant que les textes n’ont pas été modifiés à la main */
 let modifie = false;       /* vrai si la fiche affichée diffère de la version publiée */
 
@@ -337,7 +381,7 @@ function versAffichage(s){
 }
 function brouillonVide(){
   return Object.assign({}, DEFAUTS, proposerTextes('', 'n', 'simple'),
-    { cleAleatoire: nouvelleCle(), urlBase:'', theme: THEME_DEFAUT, genre:'n', styleTexte:'simple', autoTextes:true });
+    { cleAleatoire: nouvelleCle(), urlBase:'', theme: THEME_DEFAUT, genre:'n', styleTexte:'simple', autoTextes:true, role:'parent', fonction:'' });
 }
 
 /* ===== SECTION : Chiffrement (AES-GCM) ===== */
@@ -430,7 +474,10 @@ function remplirFormulaire(p){
   CHAMPS_JSON.forEach(c => { champ(c).value = p[c] || ''; });
   champ('urlBase').value = p.urlBase || '';
   champ('telephoneSaisi').value = p.telephoneAffichage || '';
-  champ('synchroSignature').checked = !p.signatureParent || p.signatureParent === p.nomParent;
+  role = CONTACTS[p.role] ? p.role : 'parent';
+  champ('role').value = role;
+  champ('fonction').value = (p.fonction || '').slice(0, 40);
+  champ('synchroSignature').checked = !p.signatureParent || p.signatureParent === signatureAuto(p.nomParent, p.fonction);
   genre = ACCORDS[p.genre] ? p.genre : 'n';
   styleTexte = ['simple','rassurant','court'].includes(p.styleTexte) ? p.styleTexte : 'simple';
   autoTextes = p.autoTextes !== false;
@@ -447,7 +494,7 @@ function majInfoAuto(){
 }
 /* Remplit les trois textes avec la proposition automatique. */
 function appliquerTextes(){
-  const t = proposerTextes(champ('nomEnfant').value, genre, styleTexte);
+  const t = proposerTextes(champ('nomEnfant').value, genre, styleTexte, role);
   champ('messageAffiche').value = t.messageAffiche;
   champ('texteSMSBase').value = t.texteSMSBase;
   champ('texteSMSSansGPS').value = t.texteSMSSansGPS;
@@ -458,7 +505,7 @@ function appliquerTextes(){
 function construireURL(cfg){
   const base = champ('urlBase').value.trim();
   if (!base) return '';
-  return base + (base.includes('?') ? '&' : '?') + encodeURIComponent(cfg.parametreCle || 'k') + '=' + encodeURIComponent(cfg.cleAleatoire) + '&scan=OK';
+  return base + (base.includes('?') ? '&' : '?') + encodeURIComponent(cfg.parametreCle || 'k') + '=' + encodeURIComponent(cfg.cleAleatoire);
 }
 function majCompteur(){
   const n = champ('texteSMSBase').value.length;
@@ -467,8 +514,8 @@ function majCompteur(){
 }
 /* Adresse du lecteur : dossier « v » à côté du dossier de l’éditeur (aucune adresse écrite en dur). */
 function baseLecteur(){ return new URL('../v/', window.location.href).href; }
-/* Lien complet pour la puce : lecteur + ?i=identifiant + &scan=OK + #clé. */
-function lienDe(p){ return baseLecteur() + '?i=' + p.serveurId + '&scan=OK#' + p.cle; }
+/* Lien complet pour la puce : lecteur + ?i=identifiant + #clé. */
+function lienDe(p){ return baseLecteur() + '?i=' + p.serveurId + '#' + p.cle; }
 
 /* Met à jour l’état de publication et le lien affiché. */
 function majPublication(){
@@ -501,7 +548,7 @@ function majTout(depuisSaisie){
   majCompteur();
   rendreApercu(cfg);
   if (profilCourant) {
-    profils[profilCourant] = Object.assign({}, profils[profilCourant], cfg, { urlBase: champ('urlBase').value, theme: themeChoisi, genre: genre, styleTexte: styleTexte, autoTextes: autoTextes });
+    profils[profilCourant] = Object.assign({}, profils[profilCourant], cfg, { urlBase: champ('urlBase').value, theme: themeChoisi, genre: genre, styleTexte: styleTexte, autoTextes: autoTextes, role: role, fonction: champ('fonction').value });
     ecrireProfils();
   }
   majPublication();
@@ -742,14 +789,12 @@ function decodageTagData(chaine) {
 const TAG_CONFIG = decodageTagData(TAG_DATA_OBFUSCATED);
 let dernierTexteAlerte = TAG_CONFIG.texteSMSSansGPS;
 
-/* ===== Contrôle d’accès (clé aléatoire ET « scan=OK » dans l’adresse) =====
-   Ce contrôle filtre seulement l’affichage dans le navigateur : une adresse complète contenant
-   « scan=OK » et la clé reste visible et copiable dans la barre d’adresse d’un site statique.
-   Sans les deux, le nom, le message, la signature et les boutons ne sont jamais écrits dans la page. */
+/* ===== Contrôle d’accès (clé aléatoire dans l’adresse, ex. ?k=...) =====
+   Ce contrôle filtre seulement l’affichage dans le navigateur : une adresse complète contenant la clé
+   reste visible et copiable dans la barre d’adresse d’un site statique.
+   Sans la bonne clé, le nom, le message, la signature et les boutons ne sont jamais écrits dans la page. */
 const urlParams = new URLSearchParams(window.location.search);
-let scanOK = false;
-urlParams.forEach(function (valeur, nom) { if (nom.toLowerCase() === "scan" && valeur.toUpperCase() === "OK") { scanOK = true; } });
-const accesAutorise = scanOK && urlParams.get(TAG_CONFIG.parametreCle) === TAG_CONFIG.cleAleatoire;
+const accesAutorise = urlParams.get(TAG_CONFIG.parametreCle) === TAG_CONFIG.cleAleatoire;
 
 const callBtn = document.getElementById("call-btn");
 if (accesAutorise) {
@@ -1202,19 +1247,6 @@ async function copierMessageAlerte() {
   document.body.removeChild(zoneTexte);
 }
 
-/* ===== SECTION : Contrôle « scan=OK » ===== */
-/* Filtre l’affichage dans le navigateur : sans « scan=OK » (majuscules ou minuscules) dans l’adresse,
-   la fiche n’est même pas demandée au service, donc rien de personnel ni aucun bouton n’apparaît.
-   ATTENTION : ce contrôle ne prouve pas un vrai scan. Une adresse complète contenant « scan=OK »
-   reste visible et copiable dans la barre d’adresse (site statique, aucun serveur pour vérifier). */
-function scanPresent() {
-  let ok = false;
-  new URLSearchParams(window.location.search).forEach(function (valeur, nom) {
-    if (nom.toLowerCase() === "scan" && valeur.toUpperCase() === "OK") { ok = true; }
-  });
-  return ok;
-}
-
 /* ===== SECTION : Démarrage ===== */
 /* Lit le lien (?i=identifiant et #clé), récupère la fiche chiffrée, la déchiffre et l’affiche. */
 async function demarrer() {
@@ -1223,7 +1255,6 @@ async function demarrer() {
     if (DONNEES_APERCU.fiche) { afficher(DONNEES_APERCU.fiche); } else { verrouiller(); }
     return;
   }
-  if (!scanPresent()) { verrouiller(); return; }   /* pas de « scan=OK » : on invite à scanner la puce */
   const id = new URLSearchParams(window.location.search).get("i") || "";
   const cle = window.location.hash.slice(1);
   if (!/^[A-Za-z0-9]{8,16}$/.test(id) || !/^[A-Za-z0-9_-]{16,64}$/.test(cle)) { lienIncomplet(); return; }
@@ -1280,10 +1311,10 @@ function genererPage(cfg, themeId){
 }
 
 /* ===== SECTION : Aperçu fidèle (le vrai lecteur dans un cadre isolé, sans connexion) ===== */
-function chargeUtile(cfg){
+function chargeUtile(cfg, theme){
   const o = {};
   CHAMPS_TEXTE.forEach(c => { o[c] = cfg[c]; });
-  o.theme = themeChoisi;
+  o.theme = theme || themeChoisi;
   return o;
 }
 function rendreApercu(cfg){
@@ -1362,6 +1393,8 @@ function nettoyerProfil(o){
   p.genre = ACCORDS[o.genre] ? o.genre : 'n';
   p.styleTexte = ['simple','rassurant','court'].includes(o.styleTexte) ? o.styleTexte : 'simple';
   p.autoTextes = o.autoTextes === true;
+  p.role = CONTACTS[o.role] ? o.role : 'parent';
+  p.fonction = typeof o.fonction === 'string' ? o.fonction.slice(0, 40) : '';
   if (/^[A-Za-z0-9]{8,16}$/.test(o.serveurId || '') && /^[A-Za-z0-9_-]{16,64}$/.test(o.cle || '') && /^[A-Za-z0-9_-]{16,64}$/.test(o.codeModif || '')) {
     p.serveurId = o.serveurId; p.cle = o.cle; p.codeModif = o.codeModif;
   }
@@ -1424,10 +1457,283 @@ function copier(texte, ok){
   try { navigator.clipboard.writeText(texte).then(() => dire(ok), echec); } catch (e) { echec(); }
 }
 
+/* ===== SECTION : Fiches pour un groupe (import Excel .xlsx ou CSV) ===== */
+const MAX_LIGNES_GROUPE = 60;        /* fiches créées au plus en une fois (limite de l’hébergement : 60 par heure) */
+const MAX_FICHIER_GROUPE = 2000000;  /* octets : taille maximale du fichier choisi */
+const MAX_XML = 10000000;            /* octets : taille maximale d’un fichier interne décompressé (protège d’un fichier piégé) */
+let lignesGroupe = [];               /* lignes contrôlées, prêtes à être créées */
+
+/* Décompresse des octets « deflate » avec le navigateur (aucune bibliothèque). */
+async function decompresser(octets){
+  const flux = new Blob([octets]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(flux).arrayBuffer());
+}
+/* Un .xlsx est une archive zip : on lit l’annuaire central puis les fichiers XML utiles. */
+async function lireZip(buf){
+  const o = new Uint8Array(buf), v = new DataView(buf);
+  let fin = -1;
+  for (let i = o.length - 22; i >= Math.max(0, o.length - 70000); i--) { if (v.getUint32(i, true) === 0x06054b50) { fin = i; break; } }
+  if (fin < 0) throw new Error('zip');
+  const n = v.getUint16(fin + 10, true);
+  let p = v.getUint32(fin + 16, true);
+  const index = {};
+  for (let k = 0; k < n; k++) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error('zip');
+    const ln = v.getUint16(p + 28, true), le = v.getUint16(p + 30, true), lc = v.getUint16(p + 32, true);
+    index[new TextDecoder().decode(o.subarray(p + 46, p + 46 + ln))] = {
+      methode: v.getUint16(p + 10, true), taille: v.getUint32(p + 20, true), brut: v.getUint32(p + 24, true), local: v.getUint32(p + 42, true)
+    };
+    p += 46 + ln + le + lc;
+  }
+  return async function lire(nom){
+    const f = index[nom];
+    if (!f) return null;
+    if (f.brut > MAX_XML) throw new Error('trop_gros');
+    const d = f.local + 30 + v.getUint16(f.local + 26, true) + v.getUint16(f.local + 28, true);
+    const donnees = o.subarray(d, d + f.taille);
+    const clair = f.methode === 0 ? donnees : (f.methode === 8 ? await decompresser(donnees) : null);
+    if (!clair) throw new Error('zip');
+    return new TextDecoder('utf-8').decode(clair);
+  };
+}
+function xml(texte){ return new DOMParser().parseFromString(texte, 'application/xml'); }
+/* Numéro de colonne (A=0, B=1…) d’une référence de cellule comme « C5 ». */
+function colonneDe(ref){
+  const l = (ref.match(/^[A-Z]+/) || ['A'])[0];
+  let n = 0;
+  for (const c of l) n = n * 26 + c.charCodeAt(0) - 64;
+  return n - 1;
+}
+/* Lit l’onglet « Fiches » (ou le premier onglet) d’un .xlsx : tableau de lignes de textes. */
+async function lireXlsx(buf){
+  const lire = await lireZip(buf);
+  const classeur = xml(await lire('xl/workbook.xml') || '');
+  const rels = xml(await lire('xl/_rels/workbook.xml.rels') || '');
+  const feuilles = Array.from(classeur.getElementsByTagName('sheet'));
+  if (!feuilles.length) throw new Error('zip');
+  const choisie = feuilles.find(f => (f.getAttribute('name') || '').toLowerCase() === 'fiches') || feuilles[0];
+  const rid = choisie.getAttribute('r:id') || choisie.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+  const rel = Array.from(rels.getElementsByTagName('Relationship')).find(r => r.getAttribute('Id') === rid);
+  if (!rel) throw new Error('zip');
+  let cible = rel.getAttribute('Target') || '';
+  cible = cible.charAt(0) === '/' ? cible.slice(1) : 'xl/' + cible;
+  const partages = [];
+  const texteP = await lire('xl/sharedStrings.xml');
+  if (texteP) Array.from(xml(texteP).getElementsByTagName('si')).forEach(si => {
+    partages.push(Array.from(si.getElementsByTagName('t')).map(t => t.textContent).join(''));
+  });
+  const feuille = xml(await lire(cible) || '');
+  const lignes = [];
+  Array.from(feuille.getElementsByTagName('row')).forEach(r => {
+    const ligne = [];
+    Array.from(r.getElementsByTagName('c')).forEach(c => {
+      const type = c.getAttribute('t'), vNode = c.getElementsByTagName('v')[0];
+      let val = '';
+      if (type === 'inlineStr') val = Array.from(c.getElementsByTagName('t')).map(t => t.textContent).join('');
+      else if (vNode) val = type === 's' ? (partages[parseInt(vNode.textContent, 10)] || '') : vNode.textContent;
+      ligne[colonneDe(c.getAttribute('r') || 'A1')] = val;
+    });
+    const num = parseInt(r.getAttribute('r') || '', 10);
+    lignes[isNaN(num) ? lignes.length : num - 1] = ligne;
+  });
+  return Array.from(lignes, l => l || []);
+}
+/* Lit un CSV (séparateur ; , ou tabulation, guillemets acceptés). */
+function lireCsv(texte){
+  texte = texte.replace(/^﻿/, '');
+  const premiere = texte.split(/\r?\n/)[0] || '';
+  const sep = [';', '\t', ','].map(s => [s, premiere.split(s).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const lignes = []; let ligne = [], cell = '', guill = false;
+  for (let i = 0; i < texte.length; i++) {
+    const c = texte[i];
+    if (guill) { if (c === '"') { if (texte[i + 1] === '"') { cell += '"'; i++; } else guill = false; } else cell += c; }
+    else if (c === '"') guill = true;
+    else if (c === sep) { ligne.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && texte[i + 1] === '\n') i++; ligne.push(cell); lignes.push(ligne); ligne = []; cell = ''; }
+    else cell += c;
+  }
+  if (cell !== '' || ligne.length) { ligne.push(cell); lignes.push(ligne); }
+  return lignes;
+}
+/* Sans accents, en minuscules : pour reconnaître les titres de colonnes. */
+function normaliser(t){ return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim(); }
+
+/* Transforme les lignes lues en fiches contrôlées. Retourne { valides, erreurs }. */
+function controlerLignes(tableau){
+  const entete = (tableau[0] || []).map(normaliser);
+  const trouver = (...mots) => entete.findIndex(h => mots.some(m => h.indexOf(m) === 0));
+  let ix = { prenom: trouver('prenom'), genre: trouver('genre'), role: trouver('role'), fonction: trouver('fonction'), resp: trouver('nom de la personne', 'nom'), tel: trouver('telephone', 'tel') };
+  let debut = 1;
+  if (ix.prenom < 0 || ix.tel < 0) { ix = { prenom: 0, genre: 1, role: 2, fonction: 3, resp: 4, tel: 5 }; debut = /prenom/.test(normaliser((tableau[0] || [])[0])) ? 1 : 0; }
+  const cell = (l, i) => String(i >= 0 && l[i] != null ? l[i] : '').trim();
+  const valides = [], erreurs = [];
+  for (let n = debut; n < tableau.length; n++) {
+    const l = tableau[n] || [];
+    if (!l.some(x => String(x || '').trim())) continue;                 /* ligne vide : ignorée */
+    const prenom = cell(l, ix.prenom).slice(0, 60);
+    const g = normaliser(cell(l, ix.genre)), r = normaliser(cell(l, ix.role));
+    const brut = cell(l, ix.tel).replace(/\.0$/, '');
+    const tel = /^[1-9]\d{8}$/.test(brut) ? '0' + brut : brut;           /* Excel peut avoir retiré le 0 du début */
+    const f = {
+      prenom: prenom,
+      genre: /^fille|^f$/.test(g) ? 'f' : (/^gar|^m$|^g$/.test(g) ? 'm' : 'n'),
+      role: /^ens|^prof|^maitre|^maitresse/.test(r) ? 'enseignant' : (/^autre/.test(r) ? 'autre' : 'parent'),
+      fonction: cell(l, ix.fonction).slice(0, 40),
+      resp: cell(l, ix.resp).slice(0, 60),
+      telephone: versInternational(tel), telephoneAffichage: versAffichage(tel)
+    };
+    const pb = [];
+    if (!f.prenom) pb.push('prénom manquant');
+    if (!f.resp) pb.push('nom de la personne responsable manquant');
+    if (!/^\+?[0-9]{6,16}$/.test(f.telephone)) pb.push('numéro de téléphone invalide');
+    if (pb.length) erreurs.push('Ligne ' + (n + 1) + ' : ' + pb.join(', ') + '.');
+    else valides.push(f);
+  }
+  return { valides: valides, erreurs: erreurs };
+}
+/* Lit le fichier choisi et affiche la liste à vérifier. */
+async function lireFichierGroupe(fichier){
+  const zone = champ('groupeApercu');
+  zone.replaceChildren();
+  champ('groupeResultat').replaceChildren();
+  champ('btnCreerGroupe').hidden = true;
+  lignesGroupe = [];
+  if (!fichier) return;
+  if (fichier.size > MAX_FICHIER_GROUPE) { zone.textContent = 'Fichier trop volumineux (2 Mo au plus).'; return; }
+  try {
+    const buf = await fichier.arrayBuffer();
+    let tableau;
+    if (/\.xlsx$/i.test(fichier.name)) tableau = await lireXlsx(buf);
+    else {
+      let texte;
+      try { texte = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { texte = new TextDecoder('windows-1252').decode(buf); }  /* CSV d’Excel français */
+      tableau = lireCsv(texte);
+    }
+    const res = controlerLignes(tableau);
+    afficherApercuGroupe(res);
+  } catch (e) {
+    zone.textContent = 'Fichier illisible. Utilisez le modèle Excel (.xlsx) ou un CSV, puis recommencez. Rien n’a été créé.';
+  }
+}
+/* Montre le nombre de fiches prêtes, la liste et les lignes à corriger. */
+function afficherApercuGroupe(res){
+  const zone = champ('groupeApercu');
+  zone.replaceChildren();
+  let valides = res.valides;
+  const trop = valides.length > MAX_LIGNES_GROUPE;
+  if (trop) valides = valides.slice(0, MAX_LIGNES_GROUPE);
+  lignesGroupe = valides;
+  const titre = document.createElement('p');
+  titre.className = 'etat ' + (valides.length ? 'ok' : 'attention');
+  titre.textContent = valides.length + ' fiche(s) prête(s)' + (res.erreurs.length ? ', ' + res.erreurs.length + ' ligne(s) à corriger.' : '.')
+    + (trop ? ' Seules les ' + MAX_LIGNES_GROUPE + ' premières seront créées.' : '');
+  zone.appendChild(titre);
+  if (valides.length) {
+    const ul = document.createElement('ul'); ul.className = 'groupe-liste';
+    valides.forEach(f => {
+      const li = document.createElement('li');
+      const nom = document.createElement('span'); nom.className = 'nom';
+      const nomRole = { parent:'Parent', enseignant:'Enseignant(e)', autre:'Autre' }[f.role];
+      nom.textContent = f.prenom + ' — ' + (f.fonction || nomRole) + ' : ' + f.resp;
+      li.appendChild(nom); ul.appendChild(li);
+    });
+    zone.appendChild(ul);
+  }
+  if (res.erreurs.length) {
+    const ul = document.createElement('ul'); ul.className = 'groupe-erreurs';
+    res.erreurs.slice(0, 30).forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    zone.appendChild(ul);
+    const info = document.createElement('p'); info.className = 'aide';
+    info.textContent = 'Les lignes à corriger sont ignorées. Corrigez le fichier et rechoisissez-le pour les ajouter.';
+    zone.appendChild(info);
+  }
+  champ('btnCreerGroupe').textContent = 'Créer les ' + valides.length + ' fiches';
+  champ('btnCreerGroupe').hidden = !valides.length;
+}
+/* Chiffre une fiche et la crée sur l’hébergement (même méthode que « Publier la fiche »). */
+async function creerSurServeur(cfg, theme){
+  const cle = secretAleatoire(16), code = secretAleatoire(16);
+  const charge = await chiffrer(chargeUtile(cfg, theme), cle);
+  let id = '', ok = false;
+  for (let essai = 0; essai < 3 && !ok; essai++) {
+    id = idAleatoire(10);
+    try { ok = await rpc('sos_creer', { p_id: id, p_charge: charge, p_modif_hash: await empreinte(code) }); }
+    catch (e) { if (String(e.message).indexOf('duplicate') < 0) throw e; }
+  }
+  if (!ok) throw new Error('duplicate');
+  return { serveurId: id, cle: cle, codeModif: code };
+}
+/* Crée une fiche par ligne, une par une, et garde chacune sur l’appareil dès qu’elle est créée. */
+async function creerGroupe(){
+  const bouton = champ('btnCreerGroupe');
+  if (!lignesGroupe.length) return;
+  bouton.disabled = true;
+  const resultat = champ('groupeResultat');
+  resultat.replaceChildren();
+  const crees = [];
+  let echec = '';
+  for (let i = 0; i < lignesGroupe.length; i++) {
+    const f = lignesGroupe[i];
+    dire('Création des fiches : ' + (i + 1) + ' sur ' + lignesGroupe.length + '…');
+    try {
+      const t = proposerTextes(f.prenom, f.genre, 'simple', f.role);
+      const cfg = Object.assign({}, DEFAUTS, t, { nomEnfant: f.prenom, nomParent: f.resp, signatureParent: signatureAuto(f.resp, f.fonction),
+        telephone: f.telephone, telephoneAffichage: f.telephoneAffichage, cleAleatoire: nouvelleCle() });
+      const pub = await creerSurServeur(cfg, THEME_DEFAUT);
+      const id = 'fiche-' + Date.now() + '-' + i;
+      profils[id] = Object.assign({}, cfg, pub, { urlBase:'', theme: THEME_DEFAUT, genre: f.genre, styleTexte:'simple', autoTextes:true, role: f.role, fonction: f.fonction });
+      ecrireProfils();
+      crees.push({ f: f, lien: lienDe(profils[id]) });
+    } catch (e) {
+      echec = phraseErreur(e);
+      break;
+    }
+  }
+  majListeProfils();
+  afficherResultatGroupe(crees, lignesGroupe.length, echec);
+  lignesGroupe = lignesGroupe.slice(crees.length);
+  bouton.disabled = false;
+  if (echec && lignesGroupe.length) {            /* arrêt en route : on propose de reprendre avec les fiches restantes */
+    bouton.textContent = 'Reprendre : créer les ' + lignesGroupe.length + ' fiches restantes';
+    bouton.hidden = false;
+  } else bouton.hidden = true;
+  dire(crees.length + ' fiche(s) créée(s)' + (echec ? '. Arrêt : ' + echec : '. Copiez chaque lien et écrivez-le sur sa puce.'));
+}
+/* Liste des liens créés : un bouton « Copier » par fiche, et un fichier CSV de la liste. */
+function afficherResultatGroupe(crees, total, echec){
+  const zone = champ('groupeResultat');
+  zone.replaceChildren();
+  const titre = document.createElement('p'); titre.className = 'etat ' + (echec ? 'attention' : 'ok');
+  titre.textContent = crees.length + ' fiche(s) créée(s) sur ' + total + '.' + (echec ? ' Arrêt : ' + echec + ' Les fiches déjà créées sont gardées : utilisez le bouton « Reprendre » pour créer les autres.' : '');
+  zone.appendChild(titre);
+  const ul = document.createElement('ul'); ul.className = 'groupe-liste';
+  crees.forEach(c => {
+    const li = document.createElement('li');
+    const nom = document.createElement('span'); nom.className = 'nom'; nom.textContent = c.f.prenom + ' — ' + c.f.resp;
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Copier le lien';
+    b.addEventListener('click', () => copier(c.lien, 'Lien de ' + c.f.prenom + ' copié. Écrivez-le sur une puce.'));
+    li.appendChild(nom); li.appendChild(b); ul.appendChild(li);
+  });
+  zone.appendChild(ul);
+  if (crees.length) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'principal'; b.textContent = 'Télécharger la liste des liens (CSV)';
+    b.addEventListener('click', () => {
+      const cite = t => '"' + String(t).replace(/"/g, '""') + '"';
+      const csv = ['Prénom;Fonction;Personne responsable;Lien'].concat(crees.map(c => [c.f.prenom, c.f.fonction, c.f.resp, c.lien].map(cite).join(';'))).join('\r\n');
+      telechargerTexte('liens-fiches-sos.csv', '﻿' + csv, 'text/csv');
+      dire('Liste téléchargée. Chaque lien ouvre la fiche : gardez ce fichier privé et supprimez-le après l’écriture des puces.');
+    });
+    zone.appendChild(b);
+    const info = document.createElement('p'); info.className = 'aide';
+    info.textContent = 'La liste ne contient pas les numéros de téléphone, mais chaque lien donne accès à une fiche : ne la partagez pas.';
+    zone.appendChild(info);
+  }
+}
+
 /* ===== SECTION : Événements et démarrage ===== */
 /* Garde la signature identique au parent quand la case est cochée. */
 function synchroniser(){
-  if (champ('synchroSignature').checked) champ('signatureParent').value = champ('nomParent').value;
+  if (champ('synchroSignature').checked) champ('signatureParent').value = signatureAuto(champ('nomParent').value, champ('fonction').value);
 }
 function brancher(){
   const speciaux = ['nomEnfant','messageAffiche','texteSMSBase','texteSMSSansGPS'];
@@ -1443,9 +1749,11 @@ function brancher(){
   champ('btnProposer').addEventListener('click', () => { appliquerTextes(); majTout(true); dire('Textes proposés selon le prénom, le genre et le style.'); });
   champ('urlBase').addEventListener('input', () => majTout(false));
   champ('nomParent').addEventListener('input', () => { synchroniser(); majTout(true); });
+  champ('fonction').addEventListener('input', () => { synchroniser(); majTout(true); });
+  champ('role').addEventListener('change', e => { role = e.target.value; if (autoTextes) appliquerTextes(); majTout(true); });
   champ('synchroSignature').addEventListener('change', () => { synchroniser(); majTout(true); });
   champ('signatureParent').addEventListener('input', () => {
-    if (champ('signatureParent').value !== champ('nomParent').value) champ('synchroSignature').checked = false;
+    if (champ('signatureParent').value !== signatureAuto(champ('nomParent').value, champ('fonction').value)) champ('synchroSignature').checked = false;
   });
   champ('telephoneSaisi').addEventListener('input', e => {
     champ('telephone').value = versInternational(e.target.value);
@@ -1471,6 +1779,8 @@ function brancher(){
   });
   document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => majTout(false)));
   champ('btnPublier').addEventListener('click', publier);
+  champ('fichierGroupe').addEventListener('change', e => lireFichierGroupe(e.target.files[0]));
+  champ('btnCreerGroupe').addEventListener('click', creerGroupe);
   champ('btnRetirer').addEventListener('click', retirer);
   champ('btnCopierLien').addEventListener('click', () => copier(champ('lienHeberge').value, 'Lien copié. Écrivez-le sur la puce (un seul enregistrement lien).'));
   champ('btnCopierURL').addEventListener('click', () => copier(champ('urlNFC').value, 'URL copiée.'));

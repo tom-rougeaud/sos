@@ -354,19 +354,6 @@ async function copierMessageAlerte() {
   document.body.removeChild(zoneTexte);
 }
 
-/* ===== SECTION : Contrôle « scan=OK » ===== */
-/* Filtre l’affichage dans le navigateur : sans « scan=OK » (majuscules ou minuscules) dans l’adresse,
-   la fiche n’est même pas demandée au service, donc rien de personnel ni aucun bouton n’apparaît.
-   ATTENTION : ce contrôle ne prouve pas un vrai scan. Une adresse complète contenant « scan=OK »
-   reste visible et copiable dans la barre d’adresse (site statique, aucun serveur pour vérifier). */
-function scanPresent() {
-  let ok = false;
-  new URLSearchParams(window.location.search).forEach(function (valeur, nom) {
-    if (nom.toLowerCase() === "scan" && valeur.toUpperCase() === "OK") { ok = true; }
-  });
-  return ok;
-}
-
 /* ===== SECTION : Démarrage ===== */
 /* Lit le lien (?i=identifiant et #clé), récupère la fiche chiffrée, la déchiffre et l’affiche. */
 async function demarrer() {
@@ -375,7 +362,6 @@ async function demarrer() {
     if (DONNEES_APERCU.fiche) { afficher(DONNEES_APERCU.fiche); } else { verrouiller(); }
     return;
   }
-  if (!scanPresent()) { verrouiller(); return; }   /* pas de « scan=OK » : on invite à scanner la puce */
   const id = new URLSearchParams(window.location.search).get("i") || "";
   const cle = window.location.hash.slice(1);
   if (!/^[A-Za-z0-9]{8,16}$/.test(id) || !/^[A-Za-z0-9_-]{16,64}$/.test(cle)) { lienIncomplet(); return; }
