@@ -51,8 +51,13 @@ a.gros:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d9
 .encart.astuce{border-left-color:#e0a82e;background:#fffaf0}
 .encart p:last-child,.encart ul:last-child{margin-bottom:0}
 details{background:#fff;border:1px solid #c5ccd6;border-radius:14px;padding:10px 14px;margin:10px 0}
-summary{cursor:pointer;font-weight:700;color:#2f4e73;min-height:36px;display:flex;align-items:center}
+summary{cursor:pointer;font-weight:700;color:#2f4e73;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+summary::-webkit-details-marker{display:none}
+/* Flèche (chevron) : indique qu’on peut déplier ; elle se retourne quand la rubrique est ouverte */
+summary::after{content:"";flex:none;width:11px;height:11px;margin:0 6px 4px 0;border-right:3px solid #2f4e73;border-bottom:3px solid #2f4e73;transform:rotate(45deg)}
+details[open]>summary::after{margin:4px 6px 0 0;transform:rotate(-135deg)}
 details[open]>summary{margin-bottom:6px}
+.indice{font-size:.92rem;color:#3d4f66;margin:0 0 6px}
 .etapes{list-style:none;padding:0;counter-reset:e}
 .etapes li{counter-increment:e;position:relative;padding:8px 8px 8px 52px;margin:8px 0;background:#fff;border-radius:14px;border:1px solid #dde3ea;min-height:48px}
 .etapes li::before{content:counter(e);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:#2f5fa7;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
@@ -116,6 +121,7 @@ dd{margin:2px 0 0}
 </ul>
 
 <h2>Pourquoi ça peut ne pas marcher ?</h2>
+<p class="indice">Touchez une ligne (avec la flèche) pour la déplier.</p>
 <details>
   <summary>Il n’y a pas internet</summary>
   <p>La fiche est stockée sur internet. Sans connexion, la page affiche « Connexion impossible » et un bouton « Réessayer ». <strong>Elle ne peut pas montrer le numéro sans internet.</strong></p>
