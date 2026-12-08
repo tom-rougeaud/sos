@@ -141,11 +141,6 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
   </details>
 
   <fieldset>
-    <legend>Thème de la fiche</legend>
-    <div class="themes" id="listeThemes" role="radiogroup" aria-label="Thème de la fiche"></div>
-  </fieldset>
-
-  <fieldset>
     <legend>2. Personne à joindre</legend>
     <label for="role">Qui répondra au téléphone ?</label>
     <select id="role">
@@ -202,6 +197,11 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
     <p class="aide">Le lien Google Maps (https://maps.google.com/?q=LAT,LON) est ajouté juste à la fin de ce texte.</p>
     <label for="texteSMSSansGPS">SMS sans GPS (sert aussi au bouton Copier)</label>
     <textarea id="texteSMSSansGPS" autocomplete="off" maxlength="300"></textarea>
+  </fieldset>
+
+  <fieldset>
+    <legend>Thème de la fiche (facultatif, en dernier)</legend>
+    <div class="themes" id="listeThemes" role="radiogroup" aria-label="Thème de la fiche"></div>
   </fieldset>
 
   <details>
