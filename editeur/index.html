@@ -134,12 +134,19 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
     </div>
     <label for="role">Qui répondra au téléphone ?</label>
     <select id="role">
+      <option value="pere">Père</option>
+      <option value="mere">Mère</option>
       <option value="parent">Parent</option>
       <option value="enseignant">Enseignant(e)</option>
-      <option value="autre">Autre</option>
+      <option value="accueil">Famille d’accueil</option>
+      <option value="famille">Autre membre de la famille</option>
+      <option value="autre">Autre (à préciser)</option>
     </select>
-    <label for="fonction">Fonction (facultatif)</label>
-    <input type="text" id="fonction" autocomplete="off" maxlength="40" placeholder="ex. Maman, Papa, Professeur principal, Éducateur">
+    <div id="blocFonction" hidden>
+      <label for="fonction">Fonction à afficher</label>
+      <input type="text" id="fonction" autocomplete="off" maxlength="40" placeholder="ex. Éducateur, Voisine, Grand-mère">
+    </div>
+    <p class="aide">Ce choix adapte le message (« Merci de contacter mon enseignant(e)… ») et la signature (« Nom (enseignant(e)) »).</p>
     <label for="nomParent">Nom de la personne responsable</label>
     <input type="text" id="nomParent" autocomplete="off" maxlength="60">
     <label for="signatureParent">Signature (affichée en bas de fiche)</label>
@@ -290,14 +297,20 @@ const ACCORDS = { f:'perdue', m:'perdu', n:'perdu(e)' };
 /* Propose les trois textes (message, SMS avec GPS, SMS sans GPS) selon le prénom, le genre et le style. */
 /* Façon de désigner la personne à joindre selon son rôle (parent, enseignant(e), autre). */
 const CONTACTS = {
-  parent:{ nom:'mes parents', pro:'les' },
-  enseignant:{ nom:'mon enseignant(e)', pro:'l’' },
-  autre:{ nom:'la personne qui s’occupe de moi', pro:'l’' }
+  parent:{ nom:'mes parents', pro:'les ', label:'parent' },
+  pere:{ nom:'mon père', pro:'l’', label:'père' },
+  mere:{ nom:'ma mère', pro:'l’', label:'mère' },
+  enseignant:{ nom:'mon enseignant(e)', pro:'l’', label:'enseignant(e)' },
+  accueil:{ nom:'ma famille d’accueil', pro:'les ', label:'famille d’accueil' },
+  famille:{ nom:'un membre de ma famille', pro:'l’', label:'membre de la famille' },
+  autre:{ nom:'la personne qui s’occupe de moi', pro:'l’', label:'' }   /* libellé = champ « Fonction » */
 };
-/* Signature : nom, suivi de la fonction entre parenthèses si elle est indiquée. */
-function signatureAuto(nom, fonction){
-  nom = (nom || '').trim(); fonction = (fonction || '').trim();
-  return fonction ? (nom ? nom + ' (' + fonction + ')' : fonction) : nom;
+/* Signature : nom, puis le rôle entre parenthèses (pour « Autre » : la fonction saisie). */
+function signatureAuto(nom, role, fonction){
+  nom = (nom || '').trim();
+  const ct = CONTACTS[role] || CONTACTS.parent;
+  const lib = role === 'autre' ? (fonction || '').trim() : ct.label;
+  return lib ? (nom ? nom + ' (' + lib + ')' : lib) : nom;
 }
 function proposerTextes(prenom, genre, style, role){
   const perdu = ACCORDS[genre] || ACCORDS.n;
@@ -477,7 +490,8 @@ function remplirFormulaire(p){
   role = CONTACTS[p.role] ? p.role : 'parent';
   champ('role').value = role;
   champ('fonction').value = (p.fonction || '').slice(0, 40);
-  champ('synchroSignature').checked = !p.signatureParent || p.signatureParent === signatureAuto(p.nomParent, p.fonction);
+  champ('synchroSignature').checked = !p.signatureParent || p.signatureParent === signatureAuto(p.nomParent, role, p.fonction);
+  champ('blocFonction').hidden = role !== 'autre';
   genre = ACCORDS[p.genre] ? p.genre : 'n';
   styleTexte = ['simple','rassurant','court'].includes(p.styleTexte) ? p.styleTexte : 'simple';
   autoTextes = p.autoTextes !== false;
@@ -1577,11 +1591,12 @@ function controlerLignes(tableau){
     const f = {
       prenom: prenom,
       genre: /^fille|^f$/.test(g) ? 'f' : (/^gar|^m$|^g$/.test(g) ? 'm' : 'n'),
-      role: /^ens|^prof|^maitre|^maitresse/.test(r) ? 'enseignant' : (/^autre/.test(r) ? 'autre' : 'parent'),
-      fonction: cell(l, ix.fonction).slice(0, 40),
+      role: /accueil/.test(r) ? 'accueil' : /^pere|^papa/.test(r) ? 'pere' : /^mere|^maman/.test(r) ? 'mere' : /^ens|^prof|^maitre/.test(r) ? 'enseignant' : /famille|membre/.test(r) ? 'famille' : /^autre/.test(r) ? 'autre' : 'parent',
+      fonction: '',
       resp: cell(l, ix.resp).slice(0, 60),
       telephone: versInternational(tel), telephoneAffichage: versAffichage(tel)
     };
+    if (f.role === 'autre') f.fonction = cell(l, ix.fonction).slice(0, 40);   /* la fonction ne sert que pour « Autre » */
     const pb = [];
     if (!f.prenom) pb.push('prénom manquant');
     if (!f.resp) pb.push('nom de la personne responsable manquant');
@@ -1633,8 +1648,7 @@ function afficherApercuGroupe(res){
     valides.forEach(f => {
       const li = document.createElement('li');
       const nom = document.createElement('span'); nom.className = 'nom';
-      const nomRole = { parent:'Parent', enseignant:'Enseignant(e)', autre:'Autre' }[f.role];
-      nom.textContent = f.prenom + ' — ' + (f.fonction || nomRole) + ' : ' + f.resp;
+      nom.textContent = f.prenom + ' — ' + (signatureAuto('', f.role, f.fonction) || 'Autre') + ' : ' + f.resp;
       li.appendChild(nom); ul.appendChild(li);
     });
     zone.appendChild(ul);
@@ -1677,7 +1691,7 @@ async function creerGroupe(){
     dire('Création des fiches : ' + (i + 1) + ' sur ' + lignesGroupe.length + '…');
     try {
       const t = proposerTextes(f.prenom, f.genre, 'simple', f.role);
-      const cfg = Object.assign({}, DEFAUTS, t, { nomEnfant: f.prenom, nomParent: f.resp, signatureParent: signatureAuto(f.resp, f.fonction),
+      const cfg = Object.assign({}, DEFAUTS, t, { nomEnfant: f.prenom, nomParent: f.resp, signatureParent: signatureAuto(f.resp, f.role, f.fonction),
         telephone: f.telephone, telephoneAffichage: f.telephoneAffichage, cleAleatoire: nouvelleCle() });
       const pub = await creerSurServeur(cfg, THEME_DEFAUT);
       const id = 'fiche-' + Date.now() + '-' + i;
@@ -1719,7 +1733,7 @@ function afficherResultatGroupe(crees, total, echec){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'principal'; b.textContent = 'Télécharger la liste des liens (CSV)';
     b.addEventListener('click', () => {
       const cite = t => '"' + String(t).replace(/"/g, '""') + '"';
-      const csv = ['Prénom;Fonction;Personne responsable;Lien'].concat(crees.map(c => [c.f.prenom, c.f.fonction, c.f.resp, c.lien].map(cite).join(';'))).join('\r\n');
+      const csv = ['Prénom;Rôle;Personne responsable;Lien'].concat(crees.map(c => [c.f.prenom, signatureAuto('', c.f.role, c.f.fonction), c.f.resp, c.lien].map(cite).join(';'))).join('\r\n');
       telechargerTexte('liens-fiches-sos.csv', '﻿' + csv, 'text/csv');
       dire('Liste téléchargée. Chaque lien ouvre la fiche : gardez ce fichier privé et supprimez-le après l’écriture des puces.');
     });
@@ -1733,7 +1747,7 @@ function afficherResultatGroupe(crees, total, echec){
 /* ===== SECTION : Événements et démarrage ===== */
 /* Garde la signature identique au parent quand la case est cochée. */
 function synchroniser(){
-  if (champ('synchroSignature').checked) champ('signatureParent').value = signatureAuto(champ('nomParent').value, champ('fonction').value);
+  if (champ('synchroSignature').checked) champ('signatureParent').value = signatureAuto(champ('nomParent').value, role, champ('fonction').value);
 }
 function brancher(){
   const speciaux = ['nomEnfant','messageAffiche','texteSMSBase','texteSMSSansGPS'];
@@ -1750,10 +1764,10 @@ function brancher(){
   champ('urlBase').addEventListener('input', () => majTout(false));
   champ('nomParent').addEventListener('input', () => { synchroniser(); majTout(true); });
   champ('fonction').addEventListener('input', () => { synchroniser(); majTout(true); });
-  champ('role').addEventListener('change', e => { role = e.target.value; if (autoTextes) appliquerTextes(); majTout(true); });
+  champ('role').addEventListener('change', e => { role = e.target.value; champ('blocFonction').hidden = role !== 'autre'; synchroniser(); if (autoTextes) appliquerTextes(); majTout(true); });
   champ('synchroSignature').addEventListener('change', () => { synchroniser(); majTout(true); });
   champ('signatureParent').addEventListener('input', () => {
-    if (champ('signatureParent').value !== signatureAuto(champ('nomParent').value, champ('fonction').value)) champ('synchroSignature').checked = false;
+    if (champ('signatureParent').value !== signatureAuto(champ('nomParent').value, role, champ('fonction').value)) champ('synchroSignature').checked = false;
   });
   champ('telephoneSaisi').addEventListener('input', e => {
     champ('telephone').value = versInternational(e.target.value);
