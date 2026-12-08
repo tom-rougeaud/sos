@@ -59,6 +59,11 @@ summary{cursor:pointer;font-weight:700;color:var(--ardoise);min-height:32px}
 .etapes{margin:8px 0 8px 20px;padding:0}
 .etapes li{margin:6px 0}
 .bloc-lien{background:#eef5f1;border:2px solid var(--ok);border-radius:var(--rayon);padding:12px;margin-top:10px}
+.entete-fiche{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 12px}
+.entete-fiche h2{margin:0;font-size:1.1rem}
+.fiche-en-cours{flex:1 1 200px;max-width:100%;min-width:0}
+.fiche-en-cours label{margin:0 0 2px;font-size:.8rem;text-align:right;color:var(--ardoise)}
+.fiche-en-cours select{font-weight:700;border:2px solid var(--accent);background:#eef4fa}
 .guide{background:#fff3c4;border-bottom:2px solid #e0a82e;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
 .guide a.lienbtn{background:#fff;margin:0}
 a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-weight:700;text-decoration:none;margin:2px 0}
@@ -92,14 +97,28 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
 <main>
 <!-- ===== SECTION : Formulaire ===== -->
 <section aria-labelledby="titre-form">
-  <h2 id="titre-form" style="margin-top:0;font-size:1.1rem">Informations de la fiche</h2>
+  <div class="entete-fiche">
+    <h2 id="titre-form">Informations de la fiche</h2>
+    <div class="fiche-en-cours">
+      <label for="choixProfil">Fiche en cours</label>
+      <select id="choixProfil" aria-describedby="aideFiche"></select>
+    </div>
+  </div>
+  <p class="aide" id="aideFiche">Le nom de la fiche (en haut à droite) se met à jour pendant que vous écrivez le nom de l’enfant. Avec « + Ajouter une fiche », vous créez une nouvelle fiche : choisissez-la dans cette liste.</p>
 
   <fieldset>
-    <legend>Mes fiches enregistrées sur cet appareil</legend>
-    <label for="choixProfil">Fiche</label>
-    <div class="ligne">
-      <select id="choixProfil" style="flex:1;min-width:140px"></select>
-      <button type="button" id="btnSupprimerProfil" class="danger">Supprimer de cet appareil</button>
+    <legend>1. L’enfant</legend>
+    <label for="nomEnfant">Nom de l’enfant (prénom, ou prénom et nom)</label>
+    <input type="text" id="nomEnfant" autocomplete="off" maxlength="60" placeholder="Écrivez ici en premier">
+    <p class="aide">Le prénom suffit : moins vous en écrivez, mieux c’est.</p>
+    <div role="radiogroup" aria-labelledby="titreGenre" style="margin-top:8px">
+      <span id="titreGenre" style="font-weight:600">Genre de l’enfant (pour accorder les textes)</span>
+      <div class="ligne" style="margin-top:4px">
+        <label class="case"><input type="radio" name="genre" value="f"> Fille</label>
+        <label class="case"><input type="radio" name="genre" value="m"> Garçon</label>
+        <label class="case"><input type="radio" name="genre" value="n" checked> Ne pas préciser</label>
+      </div>
+      <p class="aide">Ce choix reste sur votre appareil : il n’est pas envoyé à l’hébergement. « Ne pas préciser » donne des accords neutres : perdu(e).</p>
     </div>
   </fieldset>
 
@@ -127,18 +146,7 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
   </fieldset>
 
   <fieldset>
-    <legend>Identité</legend>
-    <label for="nomEnfant">Prénom de l’enfant (titre de la fiche)</label>
-    <input type="text" id="nomEnfant" autocomplete="off" maxlength="60">
-    <div role="radiogroup" aria-labelledby="titreGenre" style="margin-top:8px">
-      <span id="titreGenre" style="font-weight:600">Genre de l’enfant (pour accorder les textes)</span>
-      <div class="ligne" style="margin-top:4px">
-        <label class="case"><input type="radio" name="genre" value="f"> Fille</label>
-        <label class="case"><input type="radio" name="genre" value="m"> Garçon</label>
-        <label class="case"><input type="radio" name="genre" value="n" checked> Ne pas préciser</label>
-      </div>
-      <p class="aide">Ce choix reste sur votre appareil : il n’est pas envoyé à l’hébergement. « Ne pas préciser » donne des accords neutres : perdu(e).</p>
-    </div>
+    <legend>2. Personne à joindre</legend>
     <label for="role">Qui répondra au téléphone ?</label>
     <select id="role">
       <option value="pere">Père</option>
@@ -275,6 +283,7 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
     </div>
   </details>
   <p class="aide" id="message" role="status" aria-live="polite"></p>
+  <p><button type="button" id="btnSupprimerProfil" class="danger">Supprimer cette fiche de cet appareil</button></p>
   <p class="aide"><a href="../">Guide</a> · <a href="../confidentialite/" target="_blank" rel="noopener">Confidentialité et données</a> · <a href="../mentions/" target="_blank" rel="noopener">Mentions légales et contact</a></p>
 </section>
 </main>
@@ -575,6 +584,7 @@ function majTout(depuisSaisie){
   if (profilCourant) {
     profils[profilCourant] = Object.assign({}, profils[profilCourant], cfg, { urlBase: champ('urlBase').value, theme: themeChoisi, genre: genre, styleTexte: styleTexte, autoTextes: autoTextes, role: role, fonction: champ('fonction').value });
     ecrireProfils();
+    majLibelleCourant();
   }
   majPublication();
 }
@@ -617,16 +627,28 @@ function choisirTheme(id, enregistrer){
 }
 
 /* ===== SECTION : Profils ===== */
+/* Nom affiché d’une fiche : le nom de l’enfant, ou « Fiche n° N » tant qu’il n’est pas écrit. */
+function libelleFiche(id, rang){
+  const p = profils[id];
+  return ((p.nomEnfant || '').trim() || 'Fiche n° ' + (rang + 1)) + (p.serveurId ? ' · en ligne' : '');
+}
 function majListeProfils(){
   const l = champ('choixProfil');
   l.replaceChildren();
   Object.keys(profils).forEach((id, i) => {
     const o = document.createElement('option');
     o.value = id;
-    o.textContent = (profils[id].nomEnfant.trim() || 'Fiche n° ' + (i + 1)) + (profils[id].serveurId ? ' · en ligne' : '');
+    o.textContent = libelleFiche(id, i);
     l.appendChild(o);
   });
   l.value = profilCourant || '';
+}
+/* Met à jour en direct le nom de la fiche en cours (pendant la saisie du nom de l’enfant). */
+function majLibelleCourant(){
+  if (!profilCourant || !profils[profilCourant]) return;
+  const rang = Object.keys(profils).indexOf(profilCourant);
+  const o = Array.from(champ('choixProfil').options).find(x => x.value === profilCourant);
+  if (o) o.textContent = libelleFiche(profilCourant, rang);
 }
 function charger(id){
   profilCourant = id;
@@ -1789,7 +1811,12 @@ function brancher(){
     majTout(true);
   });
   champ('choixProfil').addEventListener('change', e => charger(e.target.value));
-  champ('btnNouveau').addEventListener('click', () => nouveauProfil());
+  champ('btnNouveau').addEventListener('click', () => {
+    nouveauProfil();
+    champ('nomEnfant').focus();                       /* la première chose à faire : écrire le nom de l’enfant */
+    champ('titre-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    dire('Nouvelle fiche créée : écrivez d’abord le nom de l’enfant.');
+  });
   champ('btnSupprimerProfil').addEventListener('click', () => {
     const p = profils[profilCourant];
     if (!p) return;
