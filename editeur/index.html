@@ -136,7 +136,7 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
     <summary>Créer des fiches pour un groupe (classe, sortie…)</summary>
     <p class="aide">Vous voulez créer plusieurs fiches d’un coup ? Remplissez un tableau, importez-le : une fiche et un lien sont créés par ligne (60 lignes au plus).</p>
     <ol class="etapes">
-      <li><a class="lienbtn" href="modele-fiches-groupe.xlsx" download>Télécharger le modèle Excel</a> (il contient le mode d’emploi de chaque colonne).</li>
+      <li><a class="lienbtn" href="modele-fiches-groupe.xlsx" download>Télécharger le modèle Excel</a> (mode d’emploi dedans). Deux présentations au choix : <strong>Prénom + Nom</strong> en deux colonnes, ou <strong>Nom et prénom</strong> en une seule. Le nom de famille est facultatif.</li>
       <li>Remplissez l’onglet « Fiches », puis enregistrez (Excel .xlsx ou CSV).</li>
       <li>Choisissez le fichier ici :
         <input type="file" id="fichierGroupe" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-label="Choisir le fichier rempli (xlsx ou csv)">
@@ -1630,15 +1630,23 @@ function normaliser(t){ return String(t || '').normalize('NFD').replace(/[̀-ͯ]
 function controlerLignes(tableau){
   const entete = (tableau[0] || []).map(normaliser);
   const trouver = (...mots) => entete.findIndex(h => mots.some(m => h.indexOf(m) === 0));
-  let ix = { prenom: trouver('prenom'), genre: trouver('genre'), role: trouver('role'), fonction: trouver('fonction'), resp: trouver('nom de la personne', 'nom'), tel: trouver('telephone', 'tel') };
+  /* Deux présentations acceptées : colonnes « Prénom » + « Nom de famille », ou une seule colonne « Nom et prénom ».
+     Le titre « nom de la personne responsable » est cherché en premier pour ne pas être confondu avec « nom de famille ». */
+  let ix = { prenom: trouver('prenom'), famille: entete.findIndex(h => h === 'nom' || h.indexOf('nom de famille') === 0 || h.indexOf('nom de l’enfant') === 0 || h.indexOf('nom de l\'enfant') === 0), complet: trouver('nom et prenom', 'nom prenom', 'prenom et nom', 'eleve'),
+             genre: trouver('genre'), role: trouver('role'), fonction: trouver('fonction'), resp: trouver('nom de la personne', 'personne responsable', 'responsable'), tel: trouver('telephone', 'tel') };
   let debut = 1;
-  if (ix.prenom < 0 || ix.tel < 0) { ix = { prenom: 0, genre: 1, role: 2, fonction: 3, resp: 4, tel: 5 }; debut = /prenom/.test(normaliser((tableau[0] || [])[0])) ? 1 : 0; }
+  if ((ix.prenom < 0 && ix.complet < 0) || ix.tel < 0) {   /* pas de titres reconnus : on suppose l’ordre du modèle */
+    ix = { prenom: 0, famille: 1, complet: 2, genre: 3, role: 4, fonction: 5, resp: 6, tel: 7 };
+    debut = /prenom|nom/.test(normaliser((tableau[0] || [])[0])) ? 1 : 0;
+  }
   const cell = (l, i) => String(i >= 0 && l[i] != null ? l[i] : '').trim();
   const valides = [], erreurs = [];
   for (let n = debut; n < tableau.length; n++) {
     const l = tableau[n] || [];
     if (!l.some(x => String(x || '').trim())) continue;                 /* ligne vide : ignorée */
-    const prenom = cell(l, ix.prenom).slice(0, 60);
+    /* Nom affiché de l’enfant : « prénom + nom de famille » si ces colonnes sont remplies, sinon la colonne unique, telle qu’écrite */
+    const separe = [cell(l, ix.prenom), cell(l, ix.famille)].filter(Boolean).join(' ');
+    const prenom = (separe || cell(l, ix.complet)).slice(0, 60);
     const g = normaliser(cell(l, ix.genre)), r = normaliser(cell(l, ix.role));
     const brut = cell(l, ix.tel).replace(/\.0$/, '');
     const tel = /^[1-9]\d{8}$/.test(brut) ? '0' + brut : brut;           /* Excel peut avoir retiré le 0 du début */
@@ -1652,7 +1660,7 @@ function controlerLignes(tableau){
     };
     if (f.role === 'autre') f.fonction = cell(l, ix.fonction).slice(0, 40);   /* la fonction ne sert que pour « Autre » */
     const pb = [];
-    if (!f.prenom) pb.push('prénom manquant');
+    if (!f.prenom) pb.push('nom de l’enfant manquant');
     if (!f.resp) pb.push('nom de la personne responsable manquant');
     if (!/^\+?[0-9]{6,16}$/.test(f.telephone)) pb.push('numéro de téléphone invalide');
     if (pb.length) erreurs.push('Ligne ' + (n + 1) + ' : ' + pb.join(', ') + '.');
@@ -1787,7 +1795,7 @@ function afficherResultatGroupe(crees, total, echec){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'principal'; b.textContent = 'Télécharger la liste des liens (CSV)';
     b.addEventListener('click', () => {
       const cite = t => '"' + String(t).replace(/"/g, '""') + '"';
-      const csv = ['Prénom;Rôle;Personne responsable;Lien'].concat(crees.map(c => [c.f.prenom, signatureAuto('', c.f.role, c.f.fonction), c.f.resp, c.lien].map(cite).join(';'))).join('\r\n');
+      const csv = ['Enfant;Rôle;Personne responsable;Lien'].concat(crees.map(c => [c.f.prenom, signatureAuto('', c.f.role, c.f.fonction), c.f.resp, c.lien].map(cite).join(';'))).join('\r\n');
       telechargerTexte('liens-fiches-sos.csv', '﻿' + csv, 'text/csv');
       dire('Liste téléchargée. Chaque lien ouvre la fiche : gardez ce fichier privé et supprimez-le après l’écriture des puces.');
     });
