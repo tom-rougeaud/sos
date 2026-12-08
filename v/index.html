@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- Empêche Google et les moteurs de recherche d’indexer cette page -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<!-- Seule connexion autorisée : le service d’hébergement des fiches. Aucune autre ressource distante. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://*.supabase.co">
+<title>Besoin d’aide ? Contacter ma famille</title>
+<style>
+/* ===== SECTION : Habillage (les couleurs du thème sont posées par le script après le déchiffrement) ===== */
+:root{--p1:#94a3b8;--p2:#64748b;--p3:#94a3b8;--p4:#64748b;--accent:#64748b;--bg:#f8fafc;--card:#fff;--text:#1f2937;--muted:#475569;--call:#1f7a5c;--call-hover:#176148;--sms:#2f5fa7;--sms-hover:#244c88}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background-color:var(--bg);color:var(--text);display:flex;justify-content:center;align-items:center;min-height:100vh;min-height:100dvh;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.card{background:var(--card);width:100%;max-width:420px;border-radius:28px;padding:0 24px 26px;text-align:center;border:4px solid var(--accent);box-shadow:0 8px 0 rgba(0,0,0,.08);overflow:hidden}
+.bande{height:16px;margin:0 -24px 20px;background:linear-gradient(90deg,var(--p1) 0 25%,var(--p2) 25% 50%,var(--p3) 50% 75%,var(--p4) 75% 100%)}
+.badge{display:inline-block;background:var(--bg);color:var(--text);border:2px solid var(--accent);font-weight:700;font-size:.9rem;padding:6px 14px;border-radius:999px;margin-bottom:16px}
+h1{font-size:1.8rem;margin-bottom:12px;color:var(--text);word-break:break-word}
+.message{font-size:1.05rem;line-height:1.5;color:var(--text);background:var(--bg);border-left:6px solid var(--p1);padding:16px;border-radius:16px;margin-bottom:24px;text-align:left}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:16px;border-radius:18px;font-size:1.1rem;font-weight:700;text-decoration:none;border:none;cursor:pointer;transition:transform .1s,background-color .2s;margin-bottom:14px;text-wrap:balance}
+.btn:active{transform:scale(.98)}
+.btn-call{background:var(--call);color:#fff}.btn-call:hover{background:var(--call-hover)}
+.btn-sms{background:var(--sms);color:#fff}.btn-sms:hover{background:var(--sms-hover)}
+.btn-fallback{background:#5b6472;color:#fff;display:none}
+.btn-copy{background:var(--bg);color:var(--text);border:2px solid var(--accent);padding:12px 16px;font-size:.95rem;min-height:48px;margin-top:4px;margin-bottom:10px}
+.btn:focus-visible{outline:3px solid #1f2937;outline-offset:3px}
+.status{font-size:.95rem;color:var(--muted);margin-top:8px;min-height:20px;line-height:1.45}
+.return-tip{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);border:2px dashed var(--accent);color:var(--text);font-size:.9rem;line-height:1.45;text-align:left}
+.signature{margin-top:22px;padding-top:14px;border-top:3px dotted var(--accent);font-size:.95rem;color:var(--muted)}
+.hidden{display:none}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+.ico{flex:none}
+.langues{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.btn-lang{margin:0;min-height:48px;font-size:1rem}
+.note-trad{font-size:.8rem;line-height:1.4;margin-top:6px}
+
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="bande" aria-hidden="true"></div>
+  <div class="badge">Besoin d’aide</div>
+  <h1 id="display-name"></h1>
+  <p class="message" id="display-message">Chargement de la fiche…</p>
+
+  <!-- Zone d’actions : visible seulement quand la fiche est déchiffrée avec la bonne clé -->
+  <div id="action-zone" class="hidden">
+    <a id="call-btn" class="btn btn-call" href="#" target="_blank" rel="noopener noreferrer">📞 Appeler directement</a>
+    <button id="sms-btn" class="btn btn-sms" type="button">📍 Envoyer ma position par SMS</button>
+    <button id="fallback-sms-btn" class="btn btn-fallback" type="button">✉️ Envoyer le SMS sans GPS</button>
+    <button id="copy-btn" class="btn btn-copy" type="button">📋 Copier le texte d’alerte</button>
+    <!-- Traduction du message : s’ouvre dans un nouvel onglet, seulement quand la personne appuie -->
+    <button id="translate-btn" class="btn btn-copy" type="button" aria-expanded="false" aria-controls="translate-panel">
+      <!-- Icône « traduire » (Material Design Icons, licence Apache 2.0) -->
+      <svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+      Traduire · Translate
+    </button>
+    <div id="translate-panel" class="return-tip hidden">
+      <p><strong>Choisissez une langue · Choose a language</strong></p>
+      <div class="langues" id="langues"></div>
+      <p class="note-trad">Ouvre Google Traduction dans un nouvel onglet. Seul le message affiché est envoyé. · Opens Google Translate in a new tab. Only the displayed message is sent.</p>
+    </div>
+
+    <p id="status-text" class="status" role="status" aria-live="polite"></p>
+    <div class="return-tip">
+      <strong>Besoin de faire les deux actions ou de revenir ?</strong><br>
+      Après l’ouverture des SMS ou de l’appel, revenez sur cet onglet du navigateur (ou rescannez la puce NFC si la page a été fermée).
+    </div>
+  </div>
+
+  <!-- Message si le lien est incomplet, la clé fausse, la fiche absente ou le réseau coupé -->
+  <div id="locked-zone" class="hidden">
+    <p class="status" id="locked-text"></p>
+    <p class="status" id="locked-hint">Parent : la puce doit être écrite avec le lien exact donné par l’éditeur, en un seul enregistrement de type lien (URL).</p>
+    <button id="retry-btn" class="btn btn-copy hidden" type="button">Réessayer</button>
+  </div>
+
+  <div class="signature hidden" id="signature-zone">Signé <strong id="display-signature"></strong></div>
+</div>
+
+<script>
+/* Projet : Fiche SOS (puce NFC) — lecteur  ·  Auteur : Tom Rougeaud  ·  Licence : CC BY-NC 4.0
+   Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic) */
+
+/* ===== SECTION : Réglages du service d’hébergement ===== */
+const SUPABASE_URL = "https://zfqzvwpjxmrlctxsmxch.supabase.co";   /* adresse du service (à renseigner au déploiement) */
+const SUPABASE_CLE = "sb_publishable_21JhJbzpINsSzFdD0oGqUw_BL_AtgSA";   /* clé publique du service (à renseigner au déploiement) */
+const DONNEES_APERCU = null;            /* utilisé uniquement par l’aperçu de l’éditeur : ne pas modifier */
+
+/* ===== SECTION : Thèmes (couleurs douces, motifs géométriques en SVG intégré) ===== */
+/* Chaque thème : p = 4 couleurs de la bande, accent = bordure et badge, bg = fond, motif = SVG d’une tuile, taille en px. */
+const THEMES = {
+  classique:{ nom:'Classique', note:'Sobre, sans motif', p:['#94a3b8','#64748b','#94a3b8','#64748b'], accent:'#64748b', bg:'#f8fafc', taille:0, motif:'' },
+  mosaique:{ nom:'Mosaïque', note:'Triangles colorés', p:['#e0875a','#5fa8b3','#b79ad8','#e8c14f'], accent:'#c2603a', bg:'#fbf3e4', taille:64,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' fill='#fbf3e4'/><path d='M0 0h32L0 32z' fill='#e8a87c'/><path d='M64 0v32L32 0z' fill='#7fb7be'/><path d='M0 64V32l32 32z' fill='#c9b6e4'/><path d='M64 64H32l32-32z' fill='#f2d16b'/><path d='M32 20l12 12-12 12-12-12z' fill='#a7d3a1'/></svg>" },
+  confettis:{ nom:'Confettis', note:'Ronds et carrés', p:['#e07a5f','#3d8fa3','#8fb86a','#b58bd1'], accent:'#3d8fa3', bg:'#fff4d6', taille:80,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' fill='#fff4d6'/><circle cx='14' cy='16' r='9' fill='#e8907b'/><circle cx='56' cy='28' r='7' fill='#6fb0c1'/><circle cx='30' cy='62' r='8' fill='#a9cc84'/><circle cx='70' cy='68' r='6' fill='#c9a6de'/><rect x='34' y='10' width='10' height='10' rx='2' fill='#f0c75e' transform='rotate(20 39 15)'/><rect x='8' y='44' width='9' height='9' rx='2' fill='#7fb7be' transform='rotate(-15 12 48)'/></svg>" },
+  arches:{ nom:'Arches', note:'Arcs-en-ciel', p:['#d9775c','#e8b84f','#6fae8f','#5b8fb9'], accent:'#6fae8f', bg:'#f6efe3', taille:80,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='80' height='48'><rect width='80' height='48' fill='#f6efe3'/><path d='M10 48a30 30 0 0 1 60 0z' fill='#e4876e'/><path d='M20 48a20 20 0 0 1 40 0z' fill='#efc766'/><path d='M30 48a10 10 0 0 1 20 0z' fill='#8cc3a6'/></svg>" },
+  damier:{ nom:'Losanges', note:'Damier de losanges', p:['#5fa8b3','#e8c14f','#e0875a','#7e9fd1'], accent:'#4f8fa0', bg:'#e9f1f4', taille:48,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><rect width='48' height='48' fill='#e9f1f4'/><path d='M24 0l24 24-24 24L0 24z' fill='#8bc0c9'/><path d='M24 12l12 12-12 12-12-12z' fill='#f2d16b'/><rect width='7' height='7' fill='#e8a07c'/><rect x='41' width='7' height='7' fill='#e8a07c'/><rect y='41' width='7' height='7' fill='#e8a07c'/><rect x='41' y='41' width='7' height='7' fill='#e8a07c'/></svg>" },
+  ecailles:{ nom:'Écailles', note:'Vagues géométriques', p:['#4f9a94','#e8b84f','#e0875a','#7e9fd1'], accent:'#4f9a94', bg:'#e6f2ef', taille:60,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='60' height='30'><rect width='60' height='30' fill='#e6f2ef'/><circle cx='30' cy='30' r='28' fill='#bfdcd8' stroke='#4f9a94' stroke-width='3'/><circle cx='30' cy='30' r='16' fill='#f3d98a' stroke='#e0a43f' stroke-width='3'/><circle cx='0' cy='0' r='28' fill='#bfdcd8' stroke='#4f9a94' stroke-width='3'/><circle cx='60' cy='0' r='28' fill='#bfdcd8' stroke='#4f9a94' stroke-width='3'/></svg>" }
+};
+const THEME_DEFAUT = 'mosaique';
+
+/* Construit l’adresse CSS d’un motif SVG (encodé pour être sûr dans url("…")). */
+function urlMotif(theme){
+  return theme.motif ? 'url("data:image/svg+xml,' + encodeURIComponent(theme.motif) + '")' : 'none';
+}
+
+/* Renvoie le CSS du thème : variables, fond à motifs. Injecté dans la page exportée. */
+function cssTheme(id){
+  const t = THEMES[id] || THEMES[THEME_DEFAUT];
+  return ':root{--p1:' + t.p[0] + ';--p2:' + t.p[1] + ';--p3:' + t.p[2] + ';--p4:' + t.p[3] +
+    ';--accent:' + t.accent + ';--bg:' + t.bg + ';}\n' +
+    'body{background-color:var(--bg);background-image:' + urlMotif(t) + ';' +
+    (t.taille ? 'background-size:' + t.taille + 'px;' : '') + '}';
+}
+
+
+
+/* ===== SECTION : Traduction du message (lien vers Google Traduction, sans clé ni appel automatique) ===== */
+/* Langues proposées : code Google + nom écrit dans la langue elle-même, pour être reconnu par la personne. */
+const LANGUES_TRADUCTION = [["en","English"],["es","Español"],["de","Deutsch"],["it","Italiano"],["pt","Português"],["nl","Nederlands"],["ar","العربية"],["zh-CN","中文"],["tr","Türkçe"],["ro","Română"],["pl","Polski"],["uk","Українська"],["ru","Русский"],["ja","日本語"]];
+
+/* Ouvre Google Traduction dans un nouvel onglet avec le texte à traduire (la page actuelle reste ouverte). */
+function ouvrirTraduction(code, texte) {
+  declencherProtocoleSansPerdrePage("https://translate.google.com/?sl=fr&tl=" + encodeURIComponent(code) + "&text=" + encodeURIComponent(texte) + "&op=translate");
+}
+
+/* Prépare le bouton et la liste des langues ; lireTexte() renvoie le message à traduire. */
+function initialiserTraduction(lireTexte) {
+  const bouton = document.getElementById("translate-btn");
+  const panneau = document.getElementById("translate-panel");
+  const liste = document.getElementById("langues");
+  if (!bouton || !panneau || !liste) { return; }
+  liste.textContent = "";
+  LANGUES_TRADUCTION.forEach(function (l) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn-copy btn-lang";
+    b.textContent = l[1];
+    b.lang = l[0];
+    b.addEventListener("click", function () { ouvrirTraduction(l[0], lireTexte()); });
+    liste.appendChild(b);
+  });
+  bouton.addEventListener("click", function () {
+    const cache = panneau.classList.toggle("hidden");
+    bouton.setAttribute("aria-expanded", cache ? "false" : "true");
+  });
+}
+
+
+/* ===== SECTION : Utilitaires ===== */
+/* Raccourci pour trouver un élément par son identifiant. */
+function el(id) { return document.getElementById(id); }
+
+/* Pose les couleurs et le motif du thème choisi par la personne qui a créé la fiche. */
+function appliquerTheme(id) {
+  const t = THEMES[id] || THEMES[THEME_DEFAUT];
+  const r = document.documentElement.style;
+  r.setProperty("--p1", t.p[0]); r.setProperty("--p2", t.p[1]);
+  r.setProperty("--p3", t.p[2]); r.setProperty("--p4", t.p[3]);
+  r.setProperty("--accent", t.accent); r.setProperty("--bg", t.bg);
+  document.body.style.backgroundColor = t.bg;
+  document.body.style.backgroundImage = urlMotif(t);
+  document.body.style.backgroundSize = t.taille ? t.taille + "px" : "";
+}
+
+/* Base64 « adapté aux adresses » -> octets. */
+function b64uVersOctets(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) { s += "="; }
+  return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); });
+}
+
+/* Déchiffre la fiche (AES-GCM) : 12 premiers octets = vecteur, le reste = texte chiffré. Lève une erreur si la clé est fausse. */
+async function dechiffrer(charge, cle) {
+  const o = b64uVersOctets(charge);
+  const k = await crypto.subtle.importKey("raw", b64uVersOctets(cle), "AES-GCM", false, ["decrypt"]);
+  const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: o.slice(0, 12) }, k, o.slice(12));
+  return JSON.parse(new TextDecoder("utf-8").decode(clair));
+}
+
+/* Appelle une fonction du service d’hébergement. */
+async function rpc(nom, corps) {
+  const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + nom, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "apikey": SUPABASE_CLE },
+    body: JSON.stringify(corps)
+  });
+  if (!r.ok) { throw new Error("http " + r.status); }
+  return r.json();
+}
+
+/* ===== SECTION : Affichages d’état ===== */
+/* Montre un message à la place des boutons (lien incomplet, fiche absente, réseau coupé). */
+function montrerMessage(texte, avecBouton) {
+  el("display-message").textContent = "";
+  el("display-message").classList.add("hidden");
+  el("action-zone").classList.add("hidden");
+  el("locked-zone").classList.remove("hidden");
+  el("locked-text").textContent = texte;
+  el("retry-btn").classList.toggle("hidden", !avecBouton);
+}
+function verrouiller() { montrerMessage("Accès restreint. Veuillez scanner la puce NFC physique pour activer les options de contact.", false); }
+/* Lien sans identifiant ou sans clé : on le dit clairement plutôt que d’afficher un simple refus. */
+function lienIncomplet() { montrerMessage("Lien incomplet : il manque une partie de l’adresse (identifiant ou clé).", false); }
+
+/* ===== SECTION : Affichage de la fiche ===== */
+let dernierTexteAlerte = "";
+let FICHE = null;
+
+/* Vérifie qu’un numéro ne contient que + et des chiffres (évite tout lien piégé). */
+function numeroValide(n) { return /^\+?[0-9]{6,16}$/.test(n); }
+
+/* Affiche la fiche déchiffrée : tout passe par textContent (jamais de HTML venant des données). */
+function afficher(f) {
+  FICHE = f;
+  dernierTexteAlerte = String(f.texteSMSSansGPS || "");
+  appliquerTheme(f.theme);
+  el("display-name").textContent = f.nomEnfant || "";
+  el("display-message").textContent = f.messageAffiche || "";
+  el("display-signature").textContent = f.signatureParent || f.nomParent || "";
+  el("signature-zone").classList.remove("hidden");
+  const callBtn = el("call-btn");
+  if (numeroValide(f.telephone)) {
+    callBtn.href = "tel:" + f.telephone;
+    callBtn.textContent = "📞 Appeler le " + (f.telephoneAffichage || f.telephone);
+  } else {
+    callBtn.classList.add("hidden");
+  }
+  el("action-zone").classList.remove("hidden");
+  initialiserTraduction(function () { return String(FICHE.messageAffiche || ""); });
+}
+
+/* Ouvre un lien tel: ou sms: via un lien temporaire (target _blank) pour ne pas perdre l’onglet actif. */
+function declencherProtocoleSansPerdrePage(uri) {
+  const lienTemp = document.createElement("a");
+  lienTemp.href = uri;
+  lienTemp.target = "_blank";
+  lienTemp.rel = "noopener noreferrer";
+  lienTemp.style.display = "none";
+  document.body.appendChild(lienTemp);
+  lienTemp.click();
+  setTimeout(function () { if (lienTemp.parentNode) { lienTemp.parentNode.removeChild(lienTemp); } }, 300);
+}
+
+/* Ouvre l’appli SMS. Séparateur : & sur iOS et iPadOS, ? sur Android. */
+function ouvrirAppSMS(texteComplet) {
+  dernierTexteAlerte = texteComplet;
+  if (!numeroValide(FICHE.telephone)) { return; }
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const separateur = isIOS ? "&" : "?";
+  declencherProtocoleSansPerdrePage("sms:" + FICHE.telephone + separateur + "body=" + encodeURIComponent(texteComplet));
+}
+
+/* Envoie la position GPS par SMS ; en cas d’échec, affiche le bouton « sans GPS ». */
+function envoyerSMSAvecPosition() {
+  const status = el("status-text");
+  const fallbackBtn = el("fallback-sms-btn");
+  if (!navigator.geolocation) {
+    status.textContent = "La géolocalisation n’est pas supportée par ce téléphone.";
+    fallbackBtn.style.display = "flex";
+    return;
+  }
+  status.textContent = "Recherche de la position GPS en cours...";
+  navigator.geolocation.getCurrentPosition(
+    function (position) {
+      const lienMaps = "https://maps.google.com/?q=" + position.coords.latitude + "," + position.coords.longitude;
+      status.textContent = "Position trouvée ! Ouverture des SMS... Revenez ici après l’envoi pour appeler ou renvoyer.";
+      ouvrirAppSMS(String(FICHE.texteSMSBase || "") + lienMaps);
+    },
+    function () {
+      status.textContent = "Impossible d’obtenir le GPS (autorisation refusée ou signal faible).";
+      fallbackBtn.style.display = "flex";
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+  );
+}
+
+/* Envoie le SMS de secours, sans position. */
+function envoyerSMSSansPosition() {
+  el("status-text").textContent = "Ouverture des SMS... Revenez ici après l’envoi si besoin.";
+  ouvrirAppSMS(String(FICHE.texteSMSSansGPS || ""));
+}
+
+/* Copie le dernier message d’alerte ; repli par sélection si l’API presse-papiers manque. */
+async function copierMessageAlerte() {
+  const status = el("status-text");
+  const texteACopier = dernierTexteAlerte + " (Numéro : " + (FICHE.telephoneAffichage || FICHE.telephone || "") + ")";
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(texteACopier);
+      status.textContent = "Message d’alerte copié dans le presse-papiers.";
+      return;
+    }
+  } catch (e) { /* repli classique ci-dessous */ }
+  const zoneTexte = document.createElement("textarea");
+  zoneTexte.value = texteACopier;
+  zoneTexte.setAttribute("readonly", "");
+  zoneTexte.style.position = "absolute";
+  zoneTexte.style.left = "-9999px";
+  document.body.appendChild(zoneTexte);
+  zoneTexte.select();
+  try {
+    document.execCommand("copy");
+    status.textContent = "Message d’alerte copié dans le presse-papiers.";
+  } catch (err) {
+    status.textContent = "Copie impossible automatiquement sur cet appareil.";
+  }
+  document.body.removeChild(zoneTexte);
+}
+
+/* ===== SECTION : Démarrage ===== */
+/* Lit le lien (?i=identifiant et #clé), récupère la fiche chiffrée, la déchiffre et l’affiche. */
+async function demarrer() {
+  appliquerTheme("classique");
+  if (DONNEES_APERCU) {                       /* mode aperçu de l’éditeur : aucune connexion */
+    if (DONNEES_APERCU.fiche) { afficher(DONNEES_APERCU.fiche); } else { verrouiller(); }
+    return;
+  }
+  const id = new URLSearchParams(window.location.search).get("i") || "";
+  const cle = window.location.hash.slice(1);
+  if (!/^[A-Za-z0-9]{8,16}$/.test(id) || !/^[A-Za-z0-9_-]{16,64}$/.test(cle)) { lienIncomplet(); return; }
+  if (SUPABASE_URL.indexOf("A_REMPLIR") === 0) { montrerMessage("Service non configuré.", false); return; }
+  try {
+    const charge = await rpc("sos_lire", { p_id: id });
+    if (!charge) { montrerMessage("Cette fiche n’existe plus. Contactez la personne qui vous a remis cette puce.", false); return; }
+    let fiche;
+    try { fiche = await dechiffrer(charge, cle); } catch (e) { verrouiller(); return; }   /* mauvaise clé */
+    afficher(fiche);
+  } catch (e) {
+    montrerMessage("Connexion impossible. Vérifiez internet puis réessayez.", true);
+  }
+}
+
+el("sms-btn").addEventListener("click", envoyerSMSAvecPosition);
+el("fallback-sms-btn").addEventListener("click", envoyerSMSSansPosition);
+el("copy-btn").addEventListener("click", copierMessageAlerte);
+el("retry-btn").addEventListener("click", function () { window.location.reload(); });
+window.addEventListener("error", function () { montrerMessage("Un problème est survenu, recommence.", true); });
+demarrer();
+</script>
+</body>
+</html>

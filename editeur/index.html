@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<!--
+Projet : Éditeur de fiches NFC d’urgence (SOS Enfant)  ·  Version : 3.0.0  ·  Date : 08/12/2026
+Auteur : Tom Rougeaud  ·  Licence : CC BY-NC 4.0
+Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
+-->
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<!-- Seule connexion autorisée : le service d’hébergement des fiches. frame-src : aperçu intégré. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; frame-src about: data:; connect-src https://*.supabase.co">
+<title>Éditeur de fiches SOS</title>
+<style>
+/* ===== SECTION : Variables et mise en page ===== */
+:root{--nuit:#1e2a3a;--ardoise:#3d4f66;--fond:#f3efe6;--accent:#2f6690;--alerte:#8a3b2e;--ok:#1f6b4f;--rayon:14px;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--fond);color:var(--nuit);font-size:16px;line-height:1.45;}
+header{background:var(--nuit);color:#fff;padding:14px 18px;}
+header h1{margin:0;font-size:1.25rem}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;max-width:1150px;margin:0 auto;}
+@media (min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px}}
+section{background:#fff;border-radius:var(--rayon);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+fieldset{border:0;padding:0;margin:0 0 14px;min-width:0}
+legend{font-weight:700;margin-bottom:6px;color:var(--ardoise)}
+label{display:block;font-weight:600;margin:8px 0 4px}
+input[type=text],textarea,select{width:100%;padding:10px;border:1px solid #8794a5;border-radius:10px;font:inherit;background:#fff;color:var(--nuit);}
+textarea{min-height:70px;resize:vertical}
+.aide{font-size:.85rem;color:var(--ardoise);margin:4px 0 0}
+.compteur{font-size:.85rem;text-align:right;color:var(--ardoise)}
+.compteur.trop{color:var(--alerte);font-weight:700}
+button{min-height:44px;min-width:44px;padding:10px 14px;border-radius:10px;border:1px solid var(--ardoise);background:#fff;color:var(--nuit);font:inherit;font-weight:600;cursor:pointer;margin:4px 4px 4px 0;}
+button.principal{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.danger{border-color:var(--alerte);color:var(--alerte)}
+button:disabled{opacity:.55;cursor:wait}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,.theme-carte:focus-within{outline:3px solid #d99a00;outline-offset:2px}
+.ligne{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ligne input[type=text]{flex:1;min-width:150px}
+.case{display:flex;align-items:center;gap:6px;font-weight:400;margin:0}
+details{border:1px solid #c5ccd6;border-radius:var(--rayon);padding:10px 12px;margin-top:10px}
+summary{cursor:pointer;font-weight:700;color:var(--ardoise);min-height:32px}
+#zoneDepot{border:2px dashed var(--ardoise);border-radius:var(--rayon);padding:16px;text-align:center;margin-top:8px}
+#zoneDepot.survol{background:#e1ebf3}
+.octets{font-weight:700}
+.octets.ko{color:var(--alerte)}
+.etat{font-weight:700;margin:6px 0}
+.etat.ok{color:var(--ok)}
+.etat.attention{color:var(--alerte)}
+.bloc-lien{background:#eef5f1;border:2px solid var(--ok);border-radius:var(--rayon);padding:12px;margin-top:10px}
+/* ===== SECTION : Choix du thème ===== */
+.themes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.theme-carte{border:2px solid #b9c2cd;border-radius:12px;padding:6px;cursor:pointer;margin:0;font-weight:600;font-size:.9rem;background:#fff}
+.theme-carte input{position:absolute;opacity:0;width:1px;height:1px}
+.theme-carte.choisi{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.theme-echantillon{height:54px;border-radius:8px;margin-bottom:6px}
+.theme-carte small{display:block;font-weight:400;color:var(--ardoise)}
+/* ===== SECTION : Aperçu mobile ===== */
+.telephone{width:100%;max-width:340px;margin:0 auto;border:10px solid var(--nuit);border-radius:32px;overflow:hidden;background:#fff}
+.telephone iframe{display:block;width:100%;height:560px;border:0}
+</style>
+</head>
+<body>
+<header><h1>Éditeur de fiches NFC d’urgence (SOS Enfant)</h1></header>
+
+<main>
+<!-- ===== SECTION : Formulaire ===== -->
+<section aria-labelledby="titre-form">
+  <h2 id="titre-form" style="margin-top:0;font-size:1.1rem">Informations de la fiche</h2>
+
+  <fieldset>
+    <legend>Mes fiches enregistrées sur cet appareil</legend>
+    <label for="choixProfil">Fiche</label>
+    <div class="ligne">
+      <select id="choixProfil" style="flex:1;min-width:140px"></select>
+      <button type="button" id="btnNouveau">Nouvelle fiche</button>
+      <button type="button" id="btnSupprimerProfil" class="danger">Supprimer de cet appareil</button>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Thème de la fiche</legend>
+    <div class="themes" id="listeThemes" role="radiogroup" aria-label="Thème de la fiche"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Identité</legend>
+    <label for="nomEnfant">Prénom de l’enfant (titre de la fiche)</label>
+    <input type="text" id="nomEnfant" autocomplete="off" maxlength="60">
+    <div role="radiogroup" aria-labelledby="titreGenre" style="margin-top:8px">
+      <span id="titreGenre" style="font-weight:600">Genre de l’enfant (pour accorder les textes)</span>
+      <div class="ligne" style="margin-top:4px">
+        <label class="case"><input type="radio" name="genre" value="f"> Fille</label>
+        <label class="case"><input type="radio" name="genre" value="m"> Garçon</label>
+        <label class="case"><input type="radio" name="genre" value="n" checked> Ne pas préciser</label>
+      </div>
+      <p class="aide">Ce choix reste sur votre appareil : il n’est pas envoyé à l’hébergement. « Ne pas préciser » donne des accords neutres : perdu(e).</p>
+    </div>
+    <label for="nomParent">Nom du parent responsable</label>
+    <input type="text" id="nomParent" autocomplete="off" maxlength="60">
+    <label for="signatureParent">Signature (affichée en bas de fiche)</label>
+    <div class="ligne">
+      <input type="text" id="signatureParent" autocomplete="off" maxlength="60">
+      <label class="case"><input type="checkbox" id="synchroSignature" checked> Identique au parent</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Contact</legend>
+    <label for="telephoneSaisi">Numéro du parent</label>
+    <input type="text" id="telephoneSaisi" autocomplete="off" inputmode="tel" placeholder="06 00 00 00 00">
+    <p class="aide">Converti automatiquement au format international. Les deux champs ci-dessous restent modifiables à la main.</p>
+    <label for="telephone">Format international (liens tel: et sms:)</label>
+    <input type="text" id="telephone" autocomplete="off" maxlength="20" placeholder="+33600000000">
+    <label for="telephoneAffichage">Format affiché (bouton d’appel)</label>
+    <input type="text" id="telephoneAffichage" autocomplete="off" maxlength="30">
+  </fieldset>
+
+  <fieldset>
+    <legend>Messages</legend>
+    <label for="styleTexte">Style des textes proposés</label>
+    <div class="ligne">
+      <select id="styleTexte" style="flex:1;min-width:140px">
+        <option value="simple">Simple</option>
+        <option value="rassurant">Rassurant</option>
+        <option value="court">Très court</option>
+      </select>
+      <button type="button" id="btnProposer">Proposer un texte automatique</button>
+    </div>
+    <p class="aide" id="infoAuto"></p>
+    <label for="messageAffiche">Message principal</label>
+    <textarea id="messageAffiche" autocomplete="off" maxlength="400"></textarea>
+    <label for="texteSMSBase">SMS avec position GPS</label>
+    <textarea id="texteSMSBase" autocomplete="off" maxlength="300"></textarea>
+    <div class="compteur" id="compteurSMS"></div>
+    <p class="aide">Le lien Google Maps (https://maps.google.com/?q=LAT,LON) est ajouté juste à la fin de ce texte.</p>
+    <label for="texteSMSSansGPS">SMS sans GPS (sert aussi au bouton Copier)</label>
+    <textarea id="texteSMSSansGPS" autocomplete="off" maxlength="300"></textarea>
+  </fieldset>
+
+  <details>
+    <summary>Options avancées : fichier autonome (sans hébergement)</summary>
+    <p class="aide">Pour les personnes qui préfèrent héberger elles-mêmes leur fiche. Le lien hébergé ci-contre est plus simple.</p>
+    <label for="urlBase">Adresse de votre hébergement</label>
+    <input type="text" id="urlBase" autocomplete="off" placeholder="https://votre-site/dossier/">
+    <label for="parametreCle">Nom du paramètre de l’adresse</label>
+    <input type="text" id="parametreCle" autocomplete="off" maxlength="20">
+    <label for="cleAleatoire">Clé secrète</label>
+    <div class="ligne">
+      <input type="text" id="cleAleatoire" autocomplete="off">
+      <button type="button" id="btnNouvelleCle">Générer une nouvelle clé aléatoire</button>
+    </div>
+    <label for="urlNFC">URL à écrire sur la puce (fichier autonome)</label>
+    <input type="text" id="urlNFC" readonly>
+    <p class="aide">Taille : <span class="octets" id="tailleOctets">0</span> octets. NTAG213 : 144 octets maximum. NTAG216 : 888 octets maximum.</p>
+    <div class="ligne">
+      <button type="button" id="btnCopierURL">Copier l’URL</button>
+      <button type="button" id="btnTelecharger">Télécharger index.html</button>
+      <button type="button" id="btnCopierHTML">Copier le code HTML</button>
+    </div>
+  </details>
+</section>
+
+<!-- ===== SECTION : Publication, aperçu et sauvegarde ===== -->
+<section aria-labelledby="titre-pub">
+  <h2 id="titre-pub" style="margin-top:0;font-size:1.1rem">Lien hébergé pour la puce</h2>
+  <p class="aide">La fiche est <strong>chiffrée sur votre appareil</strong> avant l’envoi : le service ne garde que du texte illisible. La clé est dans le lien (après le #) : <strong>toute personne qui a le lien peut lire la fiche</strong>.</p>
+  <div class="etat" id="etatPub" role="status" aria-live="polite"></div>
+  <div class="ligne">
+    <button type="button" id="btnPublier" class="principal">Publier la fiche</button>
+    <button type="button" id="btnRetirer" class="danger">Retirer de l’hébergement</button>
+  </div>
+  <div class="bloc-lien" id="blocLien" hidden>
+    <label for="lienHeberge" style="margin-top:0">Lien à écrire sur la puce</label>
+    <input type="text" id="lienHeberge" readonly>
+    <p class="aide">Taille : <span class="octets" id="tailleLien">0</span> octets. NTAG213 : 144 octets maximum. NTAG216 : 888 octets maximum.</p>
+    <p class="aide">Écrire <strong>un seul enregistrement de type lien (URL)</strong>, sans texte brut à côté : le navigateur s’ouvre alors directement au scan.</p>
+    <button type="button" id="btnCopierLien" class="principal">Copier le lien</button>
+  </div>
+
+  <fieldset style="margin-top:16px">
+    <legend>Aperçu</legend>
+    <label class="case"><input type="radio" name="mode" value="scan" checked> Puce scannée (clé valide)</label>
+    <label class="case"><input type="radio" name="mode" value="direct"> Accès direct sans clé</label>
+  </fieldset>
+  <div class="telephone"><iframe id="apercu" title="Aperçu de la fiche" sandbox="allow-scripts"></iframe></div>
+
+  <details>
+    <summary>Sauvegarde et import</summary>
+    <p class="aide"><strong>Attention :</strong> le fichier de sauvegarde contient les codes de modification de vos fiches. Gardez-le en lieu sûr.</p>
+    <div class="ligne">
+      <button type="button" id="btnExporter">Exporter mes fiches</button>
+      <button type="button" id="btnEffacerTout" class="danger">Effacer toutes mes données</button>
+    </div>
+    <label for="fichierProfils">Importer une sauvegarde de fiches</label>
+    <input type="file" id="fichierProfils" accept=".json,application/json">
+    <div id="zoneDepot" tabindex="0">
+      <p style="margin:0 0 8px">Ou glissez ici un ancien index.html généré par cet éditeur.</p>
+      <input type="file" id="fichierImport" accept=".html,text/html" aria-label="Choisir un index.html à importer">
+    </div>
+  </details>
+  <p class="aide" id="message" role="status" aria-live="polite"></p>
+</section>
+</main>
+
+<script>
+/* ===== SECTION : Réglages du service d’hébergement ===== */
+const SUPABASE_URL = "https://zfqzvwpjxmrlctxsmxch.supabase.co";   /* adresse du service (à renseigner au déploiement) */
+const SUPABASE_CLE = "sb_publishable_21JhJbzpINsSzFdD0oGqUw_BL_AtgSA";   /* clé publique du service (à renseigner au déploiement) */
+
+/* ===== SECTION : Constantes ===== */
+const CLE_PROFILS = 'sosEditeur.v3.profils';  /* clé de stockage : appli + version du schéma */
+const LIMITE_NTAG213 = 144;                   /* octets */
+const LONGUEUR_CLE = 24;                      /* caractères hexadécimaux (fichier autonome) */
+const MAX_IMPORT = 60000;                     /* taille maximale d’un fichier importé, en caractères */
+const BLOC_PADDING = 1024;                    /* la fiche chiffrée est arrondie à ce multiple d’octets : on ne devine pas sa longueur */
+const CHAMPS_TEXTE = ['nomEnfant','nomParent','signatureParent','telephone','telephoneAffichage',
+  'messageAffiche','texteSMSBase','texteSMSSansGPS'];                                     /* champs envoyés (chiffrés) à l’hébergement */
+const CHAMPS_JSON = CHAMPS_TEXTE.concat(['parametreCle','cleAleatoire']);                  /* les 10 clés exactes du fichier autonome */
+
+/* Valeurs de départ neutres : aucune donnée personnelle dans l’éditeur. */
+const DEFAUTS = {
+  nomEnfant:'', nomParent:'', signatureParent:'', telephone:'', telephoneAffichage:'',
+  messageAffiche:'', texteSMSBase:'', texteSMSSansGPS:'',   /* remplis par proposerTextes() */
+  parametreCle:'k', cleAleatoire:''
+};
+
+/* ===== SECTION : Genre et textes automatiques ===== */
+/* Accord de « perdu » selon le genre : f = fille, m = garçon, n = neutre (accord entre parenthèses). */
+const ACCORDS = { f:'perdue', m:'perdu', n:'perdu(e)' };
+
+/* Propose les trois textes (message, SMS avec GPS, SMS sans GPS) selon le prénom, le genre et le style. */
+function proposerTextes(prenom, genre, style){
+  const perdu = ACCORDS[genre] || ACCORDS.n;
+  const etiquette = prenom.trim() ? prenom.trim().toLocaleUpperCase('fr-FR') : 'PRÉNOM';  /* repère au début des SMS */
+  const messages = {
+    simple:'Je suis ' + perdu + '. Merci de contacter mes parents et d’envoyer ma position en cliquant sur les boutons. Je vous remercie pour votre aide.',
+    rassurant:'Bonjour, je suis ' + perdu + '. Merci de rester avec moi et de prévenir mes parents : vous pouvez les appeler ou leur envoyer ma position avec les boutons ci-dessous. Merci beaucoup pour votre aide.',
+    court:'Je suis ' + perdu + '. Merci d’appeler mes parents avec le bouton ci-dessous.'
+  };
+  return {
+    messageAffiche: messages[style] || messages.simple,
+    texteSMSBase:'(' + etiquette + ') Je suis ' + perdu + ', quelqu’un a scanné ma puce, rappelle ce numéro, je me trouve ici : ',
+    texteSMSSansGPS:'(' + etiquette + ') : Je suis ' + perdu + ', quelqu’un a scanné ma puce. Rappelle vite ce numéro. (position GPS indisponible).'
+  };
+}
+
+/* ===== SECTION : Thèmes (couleurs douces, motifs géométriques en SVG intégré) ===== */
+/* Chaque thème : p = 4 couleurs de la bande, accent = bordure et badge, bg = fond, motif = SVG d’une tuile, taille en px. */
+const THEMES = {
+  classique:{ nom:'Classique', note:'Sobre, sans motif', p:['#94a3b8','#64748b','#94a3b8','#64748b'], accent:'#64748b', bg:'#f8fafc', taille:0, motif:'' },
+  mosaique:{ nom:'Mosaïque', note:'Triangles colorés', p:['#e0875a','#5fa8b3','#b79ad8','#e8c14f'], accent:'#c2603a', bg:'#fbf3e4', taille:64,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' fill='#fbf3e4'/><path d='M0 0h32L0 32z' fill='#e8a87c'/><path d='M64 0v32L32 0z' fill='#7fb7be'/><path d='M0 64V32l32 32z' fill='#c9b6e4'/><path d='M64 64H32l32-32z' fill='#f2d16b'/><path d='M32 20l12 12-12 12-12-12z' fill='#a7d3a1'/></svg>" },
+  confettis:{ nom:'Confettis', note:'Ronds et carrés', p:['#e07a5f','#3d8fa3','#8fb86a','#b58bd1'], accent:'#3d8fa3', bg:'#fff4d6', taille:80,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' fill='#fff4d6'/><circle cx='14' cy='16' r='9' fill='#e8907b'/><circle cx='56' cy='28' r='7' fill='#6fb0c1'/><circle cx='30' cy='62' r='8' fill='#a9cc84'/><circle cx='70' cy='68' r='6' fill='#c9a6de'/><rect x='34' y='10' width='10' height='10' rx='2' fill='#f0c75e' transform='rotate(20 39 15)'/><rect x='8' y='44' width='9' height='9' rx='2' fill='#7fb7be' transform='rotate(-15 12 48)'/></svg>" },
+  arches:{ nom:'Arches', note:'Arcs-en-ciel', p:['#d9775c','#e8b84f','#6fae8f','#5b8fb9'], accent:'#6fae8f', bg:'#f6efe3', taille:80,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='80' height='48'><rect width='80' height='48' fill='#f6efe3'/><path d='M10 48a30 30 0 0 1 60 0z' fill='#e4876e'/><path d='M20 48a20 20 0 0 1 40 0z' fill='#efc766'/><path d='M30 48a10 10 0 0 1 20 0z' fill='#8cc3a6'/></svg>" },
+  damier:{ nom:'Losanges', note:'Damier de losanges', p:['#5fa8b3','#e8c14f','#e0875a','#7e9fd1'], accent:'#4f8fa0', bg:'#e9f1f4', taille:48,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><rect width='48' height='48' fill='#e9f1f4'/><path d='M24 0l24 24-24 24L0 24z' fill='#8bc0c9'/><path d='M24 12l12 12-12 12-12-12z' fill='#f2d16b'/><rect width='7' height='7' fill='#e8a07c'/><rect x='41' width='7' height='7' fill='#e8a07c'/><rect y='41' width='7' height='7' fill='#e8a07c'/><rect x='41' y='41' width='7' height='7' fill='#e8a07c'/></svg>" },
+  ecailles:{ nom:'Écailles', note:'Vagues géométriques', p:['#4f9a94','#e8b84f','#e0875a','#7e9fd1'], accent:'#4f9a94', bg:'#e6f2ef', taille:60,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='60' height='30'><rect width='60' height='30' fill='#e6f2ef'/><circle cx='30' cy='30' r='28' fill='#bfdcd8' stroke='#4f9a94' stroke-width='3'/><circle cx='30' cy='30' r='16' fill='#f3d98a' stroke='#e0a43f' stroke-width='3'/><circle cx='0' cy='0' r='28' fill='#bfdcd8' stroke='#4f9a94' stroke-width='3'/><circle cx='60' cy='0' r='28' fill='#bfdcd8' stroke='#4f9a94' stroke-width='3'/></svg>" }
+};
+const THEME_DEFAUT = 'mosaique';
+
+/* Construit l’adresse CSS d’un motif SVG (encodé pour être sûr dans url("…")). */
+function urlMotif(theme){
+  return theme.motif ? 'url("data:image/svg+xml,' + encodeURIComponent(theme.motif) + '")' : 'none';
+}
+
+/* Renvoie le CSS du thème : variables, fond à motifs. Injecté dans la page exportée. */
+function cssTheme(id){
+  const t = THEMES[id] || THEMES[THEME_DEFAUT];
+  return ':root{--p1:' + t.p[0] + ';--p2:' + t.p[1] + ';--p3:' + t.p[2] + ';--p4:' + t.p[3] +
+    ';--accent:' + t.accent + ';--bg:' + t.bg + ';}\n' +
+    'body{background-color:var(--bg);background-image:' + urlMotif(t) + ';' +
+    (t.taille ? 'background-size:' + t.taille + 'px;' : '') + '}';
+}
+
+
+
+/* ===== SECTION : État ===== */
+let profils = {};          /* identifiant local -> fiche (champs, thème, et si publiée : serveurId, cle, codeModif) */
+let profilCourant = null;  /* identifiant local du profil affiché */
+let secours = {};          /* repli en mémoire si localStorage est indisponible */
+let themeChoisi = THEME_DEFAUT;
+let genre = 'n';           /* f, m ou n : reste sur l’appareil */
+let styleTexte = 'simple'; /* style des textes proposés */
+let autoTextes = true;     /* vrai tant que les textes n’ont pas été modifiés à la main */
+let modifie = false;       /* vrai si la fiche affichée diffère de la version publiée */
+
+/* ===== SECTION : Utilitaires ===== */
+function champ(id){ return document.getElementById(id); }
+/* Affiche un message discret. */
+function dire(t){ champ('message').textContent = t; }
+function tailleUTF8(t){ return new TextEncoder().encode(t).length; }
+/* Chaîne hexadécimale aléatoire et sûre (crypto.getRandomValues), pour la clé du fichier autonome. */
+function nouvelleCle(){
+  const o = new Uint8Array(LONGUEUR_CLE / 2);
+  crypto.getRandomValues(o);
+  return Array.from(o, x => x.toString(16).padStart(2, '0')).join('');
+}
+/* 06 00 00 00 00 -> +33600000000 ; sinon, nettoie simplement les séparateurs. */
+function versInternational(s){
+  const b = s.replace(/[\s.\-]/g, '');
+  return /^0[1-9]\d{8}$/.test(b) ? '+33' + b.slice(1) : b;
+}
+/* Met en forme un numéro lisible : 06 00 00 00 00. */
+function versAffichage(s){
+  let c = s.replace(/\D/g, '');
+  if (s.trim().startsWith('+33') && c.length === 11) c = '0' + c.slice(2);
+  return c.replace(/(\d{2})(?=\d)/g, '$1 ').trim();
+}
+function brouillonVide(){
+  return Object.assign({}, DEFAUTS, proposerTextes('', 'n', 'simple'),
+    { cleAleatoire: nouvelleCle(), urlBase:'', theme: THEME_DEFAUT, genre:'n', styleTexte:'simple', autoTextes:true });
+}
+
+/* ===== SECTION : Chiffrement (AES-GCM) ===== */
+/* Octets -> Base64 « adapté aux adresses » (sans + / =). */
+function octetsVersB64u(o){
+  let bin = '';
+  o.forEach(x => { bin += String.fromCharCode(x); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64uVersOctets(s){
+  s = s.replace(/-/g, '+').replace(/_/g, '/');
+  while (s.length % 4) s += '=';
+  return Uint8Array.from(atob(s), c => c.charCodeAt(0));
+}
+/* Texte aléatoire sûr de n caractères alphanumériques (identifiant de fiche). */
+function idAleatoire(n){
+  const alpha = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';  /* sans caractères ambigus */
+  const o = new Uint8Array(n);
+  crypto.getRandomValues(o);
+  return Array.from(o, x => alpha[x % alpha.length]).join('');
+}
+/* Octets aléatoires (clé de 128 bits ou code de modification) en Base64 adapté aux adresses. */
+function secretAleatoire(nOctets){
+  const o = new Uint8Array(nOctets);
+  crypto.getRandomValues(o);
+  return octetsVersB64u(o);
+}
+/* Empreinte SHA-256 en hexadécimal : seul le code de modification haché est envoyé au service. */
+async function empreinte(texte){
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texte));
+  return Array.from(new Uint8Array(h), x => x.toString(16).padStart(2, '0')).join('');
+}
+/* Chiffre la fiche : JSON arrondi à BLOC_PADDING octets avec des espaces, puis AES-GCM ; résultat = vecteur + texte chiffré. */
+async function chiffrer(objet, cle){
+  let json = JSON.stringify(objet);
+  const octets = new TextEncoder().encode(json);
+  const cible = Math.ceil((octets.length + 1) / BLOC_PADDING) * BLOC_PADDING;
+  const plein = new Uint8Array(cible).fill(32);
+  plein.set(octets);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const k = await crypto.subtle.importKey('raw', b64uVersOctets(cle), 'AES-GCM', false, ['encrypt']);
+  const chiffre = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, k, plein));
+  const tout = new Uint8Array(12 + chiffre.length);
+  tout.set(iv); tout.set(chiffre, 12);
+  return octetsVersB64u(tout);
+}
+
+/* ===== SECTION : Service d’hébergement ===== */
+/* Appelle une fonction du service ; traduit les erreurs en messages clairs. */
+async function rpc(nom, corps){
+  if (SUPABASE_URL.indexOf('A_REMPLIR') === 0) throw new Error('non_configure');
+  const r = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + nom, {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json', 'apikey': SUPABASE_CLE },
+    body: JSON.stringify(corps)
+  });
+  if (!r.ok) {
+    let m = '';
+    try { m = (await r.json()).message || ''; } catch (e) { /* corps vide */ }
+    throw new Error(m || ('http ' + r.status));
+  }
+  return r.json();
+}
+/* Transforme une erreur technique en phrase compréhensible. */
+function phraseErreur(e){
+  const m = String(e && e.message || e);
+  if (m === 'non_configure') return 'L’hébergement n’est pas encore configuré dans cet éditeur.';
+  if (m.indexOf('limite_atteinte') >= 0) return 'Trop de fiches créées depuis cet accès. Réessayez dans une heure.';
+  if (m.indexOf('duplicate') >= 0) return 'Identifiant déjà pris, réessayez.';
+  return 'Connexion impossible ou refusée. Vérifiez internet puis réessayez.';
+}
+
+/* ===== SECTION : Stockage protégé (try/catch + repli en mémoire) ===== */
+function lireProfils(){
+  try { const b = localStorage.getItem(CLE_PROFILS); return b ? JSON.parse(b) : {}; }
+  catch (e) { return secours; }
+}
+function ecrireProfils(){
+  try { localStorage.setItem(CLE_PROFILS, JSON.stringify(profils)); }
+  catch (e) { secours = profils; dire('Stockage plein ou indisponible : les fiches ne seront pas gardées après fermeture.'); }
+}
+
+/* ===== SECTION : Formulaire ===== */
+function lireFormulaire(){
+  const cfg = {};
+  CHAMPS_JSON.forEach(c => { cfg[c] = champ(c).value; });
+  return cfg;
+}
+function remplirFormulaire(p){
+  CHAMPS_JSON.forEach(c => { champ(c).value = p[c] || ''; });
+  champ('urlBase').value = p.urlBase || '';
+  champ('telephoneSaisi').value = p.telephoneAffichage || '';
+  champ('synchroSignature').checked = !p.signatureParent || p.signatureParent === p.nomParent;
+  genre = ACCORDS[p.genre] ? p.genre : 'n';
+  styleTexte = ['simple','rassurant','court'].includes(p.styleTexte) ? p.styleTexte : 'simple';
+  autoTextes = p.autoTextes !== false;
+  document.querySelectorAll('input[name=genre]').forEach(r => { r.checked = (r.value === genre); });
+  champ('styleTexte').value = styleTexte;
+  majInfoAuto();
+  choisirTheme(p.theme && THEMES[p.theme] ? p.theme : THEME_DEFAUT, false);
+}
+/* Dit si les textes suivent automatiquement le prénom et le genre. */
+function majInfoAuto(){
+  champ('infoAuto').textContent = autoTextes
+    ? 'Textes automatiques : ils se mettent à jour avec le prénom et le genre.'
+    : 'Textes modifiés à la main. Le bouton « Proposer un texte automatique » les remplace.';
+}
+/* Remplit les trois textes avec la proposition automatique. */
+function appliquerTextes(){
+  const t = proposerTextes(champ('nomEnfant').value, genre, styleTexte);
+  champ('messageAffiche').value = t.messageAffiche;
+  champ('texteSMSBase').value = t.texteSMSBase;
+  champ('texteSMSSansGPS').value = t.texteSMSSansGPS;
+  autoTextes = true;
+  majInfoAuto();
+}
+/* URL du fichier autonome : adresse de base + ?paramètre=clé. */
+function construireURL(cfg){
+  const base = champ('urlBase').value.trim();
+  if (!base) return '';
+  return base + (base.includes('?') ? '&' : '?') + encodeURIComponent(cfg.parametreCle || 'k') + '=' + encodeURIComponent(cfg.cleAleatoire);
+}
+function majCompteur(){
+  const n = champ('texteSMSBase').value.length;
+  champ('compteurSMS').textContent = n + ' caractères (+ environ 45 pour le lien Google Maps)';
+  champ('compteurSMS').classList.toggle('trop', n > 110);
+}
+/* Adresse du lecteur : dossier « v » à côté du dossier de l’éditeur (aucune adresse écrite en dur). */
+function baseLecteur(){ return new URL('../v/', window.location.href).href; }
+/* Lien complet pour la puce : lecteur + ?i=identifiant + #clé. */
+function lienDe(p){ return baseLecteur() + '?i=' + p.serveurId + '#' + p.cle; }
+
+/* Met à jour l’état de publication et le lien affiché. */
+function majPublication(){
+  const p = profils[profilCourant] || {};
+  const publie = !!p.serveurId;
+  champ('blocLien').hidden = !publie;
+  champ('btnRetirer').hidden = !publie;
+  champ('btnPublier').textContent = publie ? 'Mettre à jour la fiche en ligne' : 'Publier la fiche';
+  const e = champ('etatPub');
+  if (!publie) { e.textContent = 'Fiche non publiée.'; e.className = 'etat attention'; }
+  else if (modifie) { e.textContent = 'Modifications non publiées : le lien en ligne montre l’ancienne version.'; e.className = 'etat attention'; }
+  else { e.textContent = 'Fiche en ligne à jour. Le lien ne change jamais quand vous modifiez la fiche.'; e.className = 'etat ok'; }
+  if (publie) {
+    const lien = lienDe(p);
+    champ('lienHeberge').value = lien;
+    const o = tailleUTF8(lien);
+    champ('tailleLien').textContent = o;
+    champ('tailleLien').classList.toggle('ko', o > LIMITE_NTAG213);
+  }
+}
+/* Met tout à jour : fichier autonome, compteur, aperçu, profil enregistré. */
+function majTout(depuisSaisie){
+  const cfg = lireFormulaire();
+  if (depuisSaisie) modifie = true;
+  const url = construireURL(cfg);
+  champ('urlNFC').value = url;
+  const o = tailleUTF8(url);
+  champ('tailleOctets').textContent = o;
+  champ('tailleOctets').classList.toggle('ko', o > LIMITE_NTAG213);
+  majCompteur();
+  rendreApercu(cfg);
+  if (profilCourant) {
+    profils[profilCourant] = Object.assign({}, profils[profilCourant], cfg, { urlBase: champ('urlBase').value, theme: themeChoisi, genre: genre, styleTexte: styleTexte, autoTextes: autoTextes });
+    ecrireProfils();
+  }
+  majPublication();
+}
+
+/* ===== SECTION : Thèmes dans l’interface ===== */
+/* Crée les cartes de choix de thème (boutons radio accessibles). */
+function construireThemes(){
+  const zone = champ('listeThemes');
+  zone.replaceChildren();
+  Object.keys(THEMES).forEach(id => {
+    const t = THEMES[id];
+    const lab = document.createElement('label');
+    lab.className = 'theme-carte';
+    const r = document.createElement('input');
+    r.type = 'radio'; r.name = 'theme'; r.value = id;
+    r.addEventListener('change', () => choisirTheme(id, true));
+    const ech = document.createElement('div');
+    ech.className = 'theme-echantillon';
+    ech.style.backgroundColor = t.bg;
+    ech.style.backgroundImage = urlMotif(t);
+    if (t.taille) ech.style.backgroundSize = Math.round(t.taille * 0.6) + 'px';
+    ech.style.borderTop = '8px solid ' + t.accent;
+    const nom = document.createElement('span');
+    nom.textContent = t.nom;
+    const note = document.createElement('small');
+    note.textContent = t.note;
+    lab.append(r, ech, nom, note);
+    zone.appendChild(lab);
+  });
+}
+/* Sélectionne un thème ; met à jour les cartes et l’aperçu. */
+function choisirTheme(id, enregistrer){
+  themeChoisi = THEMES[id] ? id : THEME_DEFAUT;
+  document.querySelectorAll('.theme-carte').forEach(l => {
+    const r = l.querySelector('input');
+    r.checked = (r.value === themeChoisi);
+    l.classList.toggle('choisi', r.checked);
+  });
+  if (enregistrer) majTout(true);
+}
+
+/* ===== SECTION : Profils ===== */
+function majListeProfils(){
+  const l = champ('choixProfil');
+  l.replaceChildren();
+  Object.keys(profils).forEach(id => {
+    const o = document.createElement('option');
+    o.value = id;
+    o.textContent = (profils[id].nomEnfant || 'Fiche sans prénom') + (profils[id].serveurId ? ' (en ligne)' : '');
+    l.appendChild(o);
+  });
+  l.value = profilCourant || '';
+}
+function charger(id){
+  profilCourant = id;
+  modifie = false;
+  remplirFormulaire(profils[id]);
+  majListeProfils();
+  majTout(false);
+}
+function nouveauProfil(donnees){
+  const id = 'fiche-' + Date.now();
+  profils[id] = donnees || brouillonVide();
+  ecrireProfils();
+  charger(id);
+}
+
+/* ===== SECTION : Modèles de pages ===== */
+/* Modèle du fichier autonome (ancien format) : seule la constante TAG_DATA_OBFUSCATED et le thème changent. */
+const MODELE_PAGE = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- Empêche Google et les moteurs de recherche d’indexer cette page -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<title>Besoin d’aide ? Contacter ma famille</title>
+<style>
+/* Thème : __THEME_ID__ */
+/*__THEME_CSS__*/
+:root{--card:#fff;--text:#1f2937;--muted:#475569;--call:#1f7a5c;--call-hover:#176148;--sms:#2f5fa7;--sms-hover:#244c88}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{color:var(--text);display:flex;justify-content:center;align-items:center;min-height:100vh;min-height:100dvh;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.card{background:var(--card);width:100%;max-width:420px;border-radius:28px;padding:0 24px 26px;text-align:center;border:4px solid var(--accent);box-shadow:0 8px 0 rgba(0,0,0,.08);overflow:hidden}
+.bande{height:16px;margin:0 -24px 20px;background:linear-gradient(90deg,var(--p1) 0 25%,var(--p2) 25% 50%,var(--p3) 50% 75%,var(--p4) 75% 100%)}
+.badge{display:inline-block;background:var(--bg);color:var(--text);border:2px solid var(--accent);font-weight:700;font-size:.9rem;padding:6px 14px;border-radius:999px;margin-bottom:16px}
+h1{font-size:1.8rem;margin-bottom:12px;color:var(--text);word-break:break-word}
+.message{font-size:1.05rem;line-height:1.5;color:var(--text);background:var(--bg);border-left:6px solid var(--p1);padding:16px;border-radius:16px;margin-bottom:24px;text-align:left}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:16px;border-radius:18px;font-size:1.1rem;font-weight:700;text-decoration:none;border:none;cursor:pointer;transition:transform .1s,background-color .2s;margin-bottom:14px}
+.btn{text-wrap:balance}
+.btn:active{transform:scale(.98)}
+.btn-call{background:var(--call);color:#fff}.btn-call:hover{background:var(--call-hover)}
+.btn-sms{background:var(--sms);color:#fff}.btn-sms:hover{background:var(--sms-hover)}
+.btn-fallback{background:#5b6472;color:#fff;display:none}
+.btn-copy{background:var(--bg);color:var(--text);border:2px solid var(--accent);padding:12px 16px;font-size:.95rem;min-height:48px;margin-top:4px;margin-bottom:10px}
+.btn:focus-visible{outline:3px solid #1f2937;outline-offset:3px}
+.status{font-size:.95rem;color:var(--muted);margin-top:8px;min-height:20px;line-height:1.45}
+.return-tip{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);border:2px dashed var(--accent);color:var(--text);font-size:.9rem;line-height:1.45;text-align:left}
+.signature{margin-top:22px;padding-top:14px;border-top:3px dotted var(--accent);font-size:.95rem;color:var(--muted)}
+.hidden{display:none}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+.ico{flex:none}
+.langues{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.btn-lang{margin:0;min-height:48px;font-size:1rem}
+.note-trad{font-size:.8rem;line-height:1.4;margin-top:6px}
+
+</style>
+</head>
+<body data-theme="__THEME_ID__">
+
+<div class="card">
+  <div class="bande" aria-hidden="true"></div>
+  <div class="badge">Besoin d’aide</div>
+  <h1 id="display-name"></h1>
+  <p class="message" id="display-message"></p>
+
+  <!-- Zone d’actions affichée uniquement si la clé aléatoire est présente dans l’adresse -->
+  <div id="action-zone">
+    <a id="call-btn" class="btn btn-call" href="#" target="_blank" rel="noopener noreferrer">📞 Appeler directement</a>
+    <button id="sms-btn" class="btn btn-sms" type="button" onclick="envoyerSMSAvecPosition()">📍 Envoyer ma position par SMS</button>
+    <button id="fallback-sms-btn" class="btn btn-fallback" type="button" onclick="envoyerSMSSansPosition()">✉️ Envoyer le SMS sans GPS</button>
+    <button id="copy-btn" class="btn btn-copy" type="button" onclick="copierMessageAlerte()">📋 Copier le texte d’alerte</button>
+    <!-- Traduction du message : s’ouvre dans un nouvel onglet, seulement quand la personne appuie -->
+    <button id="translate-btn" class="btn btn-copy" type="button" aria-expanded="false" aria-controls="translate-panel">
+      <!-- Icône « traduire » (Material Design Icons, licence Apache 2.0) -->
+      <svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+      Traduire · Translate
+    </button>
+    <div id="translate-panel" class="return-tip hidden">
+      <p><strong>Choisissez une langue · Choose a language</strong></p>
+      <div class="langues" id="langues"></div>
+      <p class="note-trad">Ouvre Google Traduction dans un nouvel onglet. Seul le message affiché est envoyé. · Opens Google Translate in a new tab. Only the displayed message is sent.</p>
+    </div>
+
+    <p id="status-text" class="status" role="status" aria-live="polite"></p>
+    <div class="return-tip">
+      <strong>Besoin de faire les deux actions ou de revenir ?</strong><br>
+      Après l’ouverture des SMS ou de l’appel, revenez sur cet onglet du navigateur (ou rescannez la puce NFC si la page a été fermée).
+    </div>
+  </div>
+
+  <!-- Message si quelqu’un ouvre l’adresse sans la bonne clé -->
+  <div id="locked-zone" class="hidden">
+    <p class="status">Accès restreint. Veuillez scanner la puce NFC physique pour activer les options de contact.</p>
+  </div>
+
+  <div class="signature">Signé <strong id="display-signature"></strong></div>
+</div>
+
+<script>
+/* Projet : Fiche SOS (puce NFC)  ·  Auteur : Tom Rougeaud  ·  Licence : CC BY-NC 4.0
+   Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic) */
+
+/* ===== SECTION : Traduction du message (lien vers Google Traduction, sans clé ni appel automatique) ===== */
+/* Langues proposées : code Google + nom écrit dans la langue elle-même, pour être reconnu par la personne. */
+const LANGUES_TRADUCTION = [["en","English"],["es","Español"],["de","Deutsch"],["it","Italiano"],["pt","Português"],["nl","Nederlands"],["ar","العربية"],["zh-CN","中文"],["tr","Türkçe"],["ro","Română"],["pl","Polski"],["uk","Українська"],["ru","Русский"],["ja","日本語"]];
+
+/* Ouvre Google Traduction dans un nouvel onglet avec le texte à traduire (la page actuelle reste ouverte). */
+function ouvrirTraduction(code, texte) {
+  declencherProtocoleSansPerdrePage("https://translate.google.com/?sl=fr&tl=" + encodeURIComponent(code) + "&text=" + encodeURIComponent(texte) + "&op=translate");
+}
+
+/* Prépare le bouton et la liste des langues ; lireTexte() renvoie le message à traduire. */
+function initialiserTraduction(lireTexte) {
+  const bouton = document.getElementById("translate-btn");
+  const panneau = document.getElementById("translate-panel");
+  const liste = document.getElementById("langues");
+  if (!bouton || !panneau || !liste) { return; }
+  liste.textContent = "";
+  LANGUES_TRADUCTION.forEach(function (l) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn-copy btn-lang";
+    b.textContent = l[1];
+    b.lang = l[0];
+    b.addEventListener("click", function () { ouvrirTraduction(l[0], lireTexte()); });
+    liste.appendChild(b);
+  });
+  bouton.addEventListener("click", function () {
+    const cache = panneau.classList.toggle("hidden");
+    bouton.setAttribute("aria-expanded", cache ? "false" : "true");
+  });
+}
+
+
+/* ===== Données obfusquées : JSON UTF-8 -> Base64 -> chaîne inversée ===== */
+const TAG_DATA_OBFUSCATED = "__CHAINE__";
+
+/* Décode la constante : inversion, Base64, UTF-8, JSON. */
+function decodageTagData(chaine) {
+  const base64Str = chaine.split("").reverse().join("");
+  const binaryStr = atob(base64Str);
+  const bytes = new Uint8Array(binaryStr.length);
+  for (let i = 0; i < binaryStr.length; i++) { bytes[i] = binaryStr.charCodeAt(i); }
+  return JSON.parse(new TextDecoder("utf-8").decode(bytes));
+}
+
+const TAG_CONFIG = decodageTagData(TAG_DATA_OBFUSCATED);
+let dernierTexteAlerte = TAG_CONFIG.texteSMSSansGPS;
+
+document.getElementById("display-name").textContent = TAG_CONFIG.nomEnfant;
+document.getElementById("display-signature").textContent = TAG_CONFIG.signatureParent || TAG_CONFIG.nomParent;
+document.getElementById("display-message").textContent = TAG_CONFIG.messageAffiche;
+
+const callBtn = document.getElementById("call-btn");
+callBtn.href = "tel:" + TAG_CONFIG.telephone;
+callBtn.textContent = "📞 Appeler le " + TAG_CONFIG.telephoneAffichage;
+
+/* Vérifie la clé aléatoire de l’adresse (ex. ?k=...) ; sinon masque les boutons. */
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get(TAG_CONFIG.parametreCle) !== TAG_CONFIG.cleAleatoire) {
+  document.getElementById("action-zone").classList.add("hidden");
+  document.getElementById("locked-zone").classList.remove("hidden");
+}
+
+/* Ouvre un lien tel: ou sms: via un lien temporaire (target _blank) pour ne pas perdre l’onglet actif. */
+function declencherProtocoleSansPerdrePage(uri) {
+  const lienTemp = document.createElement("a");
+  lienTemp.href = uri;
+  lienTemp.target = "_blank";
+  lienTemp.rel = "noopener noreferrer";
+  lienTemp.style.display = "none";
+  document.body.appendChild(lienTemp);
+  lienTemp.click();
+  setTimeout(function () { if (lienTemp.parentNode) { lienTemp.parentNode.removeChild(lienTemp); } }, 300);
+}
+
+/* Ouvre l’appli SMS. Séparateur : & sur iOS et iPadOS, ? sur Android. */
+function ouvrirAppSMS(texteComplet) {
+  dernierTexteAlerte = texteComplet;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const separateur = isIOS ? "&" : "?";
+  declencherProtocoleSansPerdrePage("sms:" + TAG_CONFIG.telephone + separateur + "body=" + encodeURIComponent(texteComplet));
+}
+
+/* Envoie la position GPS par SMS ; en cas d’échec, affiche le bouton « sans GPS ». */
+function envoyerSMSAvecPosition() {
+  const status = document.getElementById("status-text");
+  const fallbackBtn = document.getElementById("fallback-sms-btn");
+  if (!navigator.geolocation) {
+    status.textContent = "La géolocalisation n’est pas supportée par ce téléphone.";
+    fallbackBtn.style.display = "flex";
+    return;
+  }
+  status.textContent = "Recherche de la position GPS en cours...";
+  navigator.geolocation.getCurrentPosition(
+    function (position) {
+      const lienMaps = "https://maps.google.com/?q=" + position.coords.latitude + "," + position.coords.longitude;
+      status.textContent = "Position trouvée ! Ouverture des SMS... Revenez ici après l’envoi pour appeler ou renvoyer.";
+      ouvrirAppSMS(TAG_CONFIG.texteSMSBase + lienMaps);
+    },
+    function () {
+      status.textContent = "Impossible d’obtenir le GPS (autorisation refusée ou signal faible).";
+      fallbackBtn.style.display = "flex";
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+  );
+}
+
+/* Envoie le SMS de secours, sans position. */
+function envoyerSMSSansPosition() {
+  document.getElementById("status-text").textContent = "Ouverture des SMS... Revenez ici après l’envoi si besoin.";
+  ouvrirAppSMS(TAG_CONFIG.texteSMSSansGPS);
+}
+
+/* Copie le dernier message d’alerte ; repli par sélection si l’API presse-papiers manque. */
+async function copierMessageAlerte() {
+  const status = document.getElementById("status-text");
+  const texteACopier = dernierTexteAlerte + " (Numéro : " + TAG_CONFIG.telephoneAffichage + ")";
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(texteACopier);
+      status.textContent = "Message d’alerte copié dans le presse-papiers.";
+      return;
+    }
+  } catch (e) { /* repli classique ci-dessous */ }
+  const zoneTexte = document.createElement("textarea");
+  zoneTexte.value = texteACopier;
+  zoneTexte.setAttribute("readonly", "");
+  zoneTexte.style.position = "absolute";
+  zoneTexte.style.left = "-9999px";
+  document.body.appendChild(zoneTexte);
+  zoneTexte.select();
+  try {
+    document.execCommand("copy");
+    status.textContent = "Message d’alerte copié dans le presse-papiers.";
+  } catch (err) {
+    status.textContent = "Copie impossible automatiquement sur cet appareil.";
+  }
+  document.body.removeChild(zoneTexte);
+}
+initialiserTraduction(function () { return TAG_CONFIG.messageAffiche; });
+</sc${'ript'}>
+</body>
+</html>`;
+
+/* Modèle du lecteur (page affichée au scan) : sert à l’aperçu ; la même page est publiée dans le dossier « v ». */
+const MODELE_LECTEUR = `<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- Empêche Google et les moteurs de recherche d’indexer cette page -->
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<!-- Seule connexion autorisée : le service d’hébergement des fiches. Aucune autre ressource distante. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://*.supabase.co">
+<title>Besoin d’aide ? Contacter ma famille</title>
+<style>
+/* ===== SECTION : Habillage (les couleurs du thème sont posées par le script après le déchiffrement) ===== */
+:root{--p1:#94a3b8;--p2:#64748b;--p3:#94a3b8;--p4:#64748b;--accent:#64748b;--bg:#f8fafc;--card:#fff;--text:#1f2937;--muted:#475569;--call:#1f7a5c;--call-hover:#176148;--sms:#2f5fa7;--sms-hover:#244c88}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background-color:var(--bg);color:var(--text);display:flex;justify-content:center;align-items:center;min-height:100vh;min-height:100dvh;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.card{background:var(--card);width:100%;max-width:420px;border-radius:28px;padding:0 24px 26px;text-align:center;border:4px solid var(--accent);box-shadow:0 8px 0 rgba(0,0,0,.08);overflow:hidden}
+.bande{height:16px;margin:0 -24px 20px;background:linear-gradient(90deg,var(--p1) 0 25%,var(--p2) 25% 50%,var(--p3) 50% 75%,var(--p4) 75% 100%)}
+.badge{display:inline-block;background:var(--bg);color:var(--text);border:2px solid var(--accent);font-weight:700;font-size:.9rem;padding:6px 14px;border-radius:999px;margin-bottom:16px}
+h1{font-size:1.8rem;margin-bottom:12px;color:var(--text);word-break:break-word}
+.message{font-size:1.05rem;line-height:1.5;color:var(--text);background:var(--bg);border-left:6px solid var(--p1);padding:16px;border-radius:16px;margin-bottom:24px;text-align:left}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:16px;border-radius:18px;font-size:1.1rem;font-weight:700;text-decoration:none;border:none;cursor:pointer;transition:transform .1s,background-color .2s;margin-bottom:14px;text-wrap:balance}
+.btn:active{transform:scale(.98)}
+.btn-call{background:var(--call);color:#fff}.btn-call:hover{background:var(--call-hover)}
+.btn-sms{background:var(--sms);color:#fff}.btn-sms:hover{background:var(--sms-hover)}
+.btn-fallback{background:#5b6472;color:#fff;display:none}
+.btn-copy{background:var(--bg);color:var(--text);border:2px solid var(--accent);padding:12px 16px;font-size:.95rem;min-height:48px;margin-top:4px;margin-bottom:10px}
+.btn:focus-visible{outline:3px solid #1f2937;outline-offset:3px}
+.status{font-size:.95rem;color:var(--muted);margin-top:8px;min-height:20px;line-height:1.45}
+.return-tip{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--bg);border:2px dashed var(--accent);color:var(--text);font-size:.9rem;line-height:1.45;text-align:left}
+.signature{margin-top:22px;padding-top:14px;border-top:3px dotted var(--accent);font-size:.95rem;color:var(--muted)}
+.hidden{display:none}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+.ico{flex:none}
+.langues{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.btn-lang{margin:0;min-height:48px;font-size:1rem}
+.note-trad{font-size:.8rem;line-height:1.4;margin-top:6px}
+
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="bande" aria-hidden="true"></div>
+  <div class="badge">Besoin d’aide</div>
+  <h1 id="display-name"></h1>
+  <p class="message" id="display-message">Chargement de la fiche…</p>
+
+  <!-- Zone d’actions : visible seulement quand la fiche est déchiffrée avec la bonne clé -->
+  <div id="action-zone" class="hidden">
+    <a id="call-btn" class="btn btn-call" href="#" target="_blank" rel="noopener noreferrer">📞 Appeler directement</a>
+    <button id="sms-btn" class="btn btn-sms" type="button">📍 Envoyer ma position par SMS</button>
+    <button id="fallback-sms-btn" class="btn btn-fallback" type="button">✉️ Envoyer le SMS sans GPS</button>
+    <button id="copy-btn" class="btn btn-copy" type="button">📋 Copier le texte d’alerte</button>
+    <!-- Traduction du message : s’ouvre dans un nouvel onglet, seulement quand la personne appuie -->
+    <button id="translate-btn" class="btn btn-copy" type="button" aria-expanded="false" aria-controls="translate-panel">
+      <!-- Icône « traduire » (Material Design Icons, licence Apache 2.0) -->
+      <svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+      Traduire · Translate
+    </button>
+    <div id="translate-panel" class="return-tip hidden">
+      <p><strong>Choisissez une langue · Choose a language</strong></p>
+      <div class="langues" id="langues"></div>
+      <p class="note-trad">Ouvre Google Traduction dans un nouvel onglet. Seul le message affiché est envoyé. · Opens Google Translate in a new tab. Only the displayed message is sent.</p>
+    </div>
+
+    <p id="status-text" class="status" role="status" aria-live="polite"></p>
+    <div class="return-tip">
+      <strong>Besoin de faire les deux actions ou de revenir ?</strong><br>
+      Après l’ouverture des SMS ou de l’appel, revenez sur cet onglet du navigateur (ou rescannez la puce NFC si la page a été fermée).
+    </div>
+  </div>
+
+  <!-- Message si le lien est incomplet, la clé fausse, la fiche absente ou le réseau coupé -->
+  <div id="locked-zone" class="hidden">
+    <p class="status" id="locked-text"></p>
+    <p class="status" id="locked-hint">Parent : la puce doit être écrite avec le lien exact donné par l’éditeur, en un seul enregistrement de type lien (URL).</p>
+    <button id="retry-btn" class="btn btn-copy hidden" type="button">Réessayer</button>
+  </div>
+
+  <div class="signature hidden" id="signature-zone">Signé <strong id="display-signature"></strong></div>
+</div>
+
+<script>
+/* Projet : Fiche SOS (puce NFC) — lecteur  ·  Auteur : Tom Rougeaud  ·  Licence : CC BY-NC 4.0
+   Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic) */
+
+/* ===== SECTION : Réglages du service d’hébergement ===== */
+const SUPABASE_URL = "https://zfqzvwpjxmrlctxsmxch.supabase.co";   /* adresse du service (à renseigner au déploiement) */
+const SUPABASE_CLE = "sb_publishable_21JhJbzpINsSzFdD0oGqUw_BL_AtgSA";   /* clé publique du service (à renseigner au déploiement) */
+const DONNEES_APERCU = null;            /* utilisé uniquement par l’aperçu de l’éditeur : ne pas modifier */
+
+/* ===== SECTION : Thèmes (couleurs douces, motifs géométriques en SVG intégré) ===== */
+/* Chaque thème : p = 4 couleurs de la bande, accent = bordure et badge, bg = fond, motif = SVG d’une tuile, taille en px. */
+const THEMES = {
+  classique:{ nom:'Classique', note:'Sobre, sans motif', p:['#94a3b8','#64748b','#94a3b8','#64748b'], accent:'#64748b', bg:'#f8fafc', taille:0, motif:'' },
+  mosaique:{ nom:'Mosaïque', note:'Triangles colorés', p:['#e0875a','#5fa8b3','#b79ad8','#e8c14f'], accent:'#c2603a', bg:'#fbf3e4', taille:64,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect width='64' height='64' fill='#fbf3e4'/><path d='M0 0h32L0 32z' fill='#e8a87c'/><path d='M64 0v32L32 0z' fill='#7fb7be'/><path d='M0 64V32l32 32z' fill='#c9b6e4'/><path d='M64 64H32l32-32z' fill='#f2d16b'/><path d='M32 20l12 12-12 12-12-12z' fill='#a7d3a1'/></svg>" },
+  confettis:{ nom:'Confettis', note:'Ronds et carrés', p:['#e07a5f','#3d8fa3','#8fb86a','#b58bd1'], accent:'#3d8fa3', bg:'#fff4d6', taille:80,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80'><rect width='80' height='80' fill='#fff4d6'/><circle cx='14' cy='16' r='9' fill='#e8907b'/><circle cx='56' cy='28' r='7' fill='#6fb0c1'/><circle cx='30' cy='62' r='8' fill='#a9cc84'/><circle cx='70' cy='68' r='6' fill='#c9a6de'/><rect x='34' y='10' width='10' height='10' rx='2' fill='#f0c75e' transform='rotate(20 39 15)'/><rect x='8' y='44' width='9' height='9' rx='2' fill='#7fb7be' transform='rotate(-15 12 48)'/></svg>" },
+  arches:{ nom:'Arches', note:'Arcs-en-ciel', p:['#d9775c','#e8b84f','#6fae8f','#5b8fb9'], accent:'#6fae8f', bg:'#f6efe3', taille:80,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='80' height='48'><rect width='80' height='48' fill='#f6efe3'/><path d='M10 48a30 30 0 0 1 60 0z' fill='#e4876e'/><path d='M20 48a20 20 0 0 1 40 0z' fill='#efc766'/><path d='M30 48a10 10 0 0 1 20 0z' fill='#8cc3a6'/></svg>" },
+  damier:{ nom:'Losanges', note:'Damier de losanges', p:['#5fa8b3','#e8c14f','#e0875a','#7e9fd1'], accent:'#4f8fa0', bg:'#e9f1f4', taille:48,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><rect width='48' height='48' fill='#e9f1f4'/><path d='M24 0l24 24-24 24L0 24z' fill='#8bc0c9'/><path d='M24 12l12 12-12 12-12-12z' fill='#f2d16b'/><rect width='7' height='7' fill='#e8a07c'/><rect x='41' width='7' height='7' fill='#e8a07c'/><rect y='41' width='7' height='7' fill='#e8a07c'/><rect x='41' y='41' width='7' height='7' fill='#e8a07c'/></svg>" },
+  ecailles:{ nom:'Écailles', note:'Vagues géométriques', p:['#4f9a94','#e8b84f','#e0875a','#7e9fd1'], accent:'#4f9a94', bg:'#e6f2ef', taille:60,
+    motif:"<svg xmlns='http://www.w3.org/2000/svg' width='60' height='30'><rect width='60' height='30' fill='#e6f2ef'/><circle cx='30' cy='30' r='28' fill='#bfdcd8' stroke='#4f9a94' stroke-width='3'/><circle cx='30' cy='30' r='16' fill='#f3d98a' stroke='#e0a43f' stroke-width='3'/><circle cx='0' cy='0' r='28' fill='#bfdcd8' stroke='#4f9a94' stroke-width='3'/><circle cx='60' cy='0' r='28' fill='#bfdcd8' stroke='#4f9a94' stroke-width='3'/></svg>" }
+};
+const THEME_DEFAUT = 'mosaique';
+
+/* Construit l’adresse CSS d’un motif SVG (encodé pour être sûr dans url("…")). */
+function urlMotif(theme){
+  return theme.motif ? 'url("data:image/svg+xml,' + encodeURIComponent(theme.motif) + '")' : 'none';
+}
+
+/* Renvoie le CSS du thème : variables, fond à motifs. Injecté dans la page exportée. */
+function cssTheme(id){
+  const t = THEMES[id] || THEMES[THEME_DEFAUT];
+  return ':root{--p1:' + t.p[0] + ';--p2:' + t.p[1] + ';--p3:' + t.p[2] + ';--p4:' + t.p[3] +
+    ';--accent:' + t.accent + ';--bg:' + t.bg + ';}\\n' +
+    'body{background-color:var(--bg);background-image:' + urlMotif(t) + ';' +
+    (t.taille ? 'background-size:' + t.taille + 'px;' : '') + '}';
+}
+
+
+
+/* ===== SECTION : Traduction du message (lien vers Google Traduction, sans clé ni appel automatique) ===== */
+/* Langues proposées : code Google + nom écrit dans la langue elle-même, pour être reconnu par la personne. */
+const LANGUES_TRADUCTION = [["en","English"],["es","Español"],["de","Deutsch"],["it","Italiano"],["pt","Português"],["nl","Nederlands"],["ar","العربية"],["zh-CN","中文"],["tr","Türkçe"],["ro","Română"],["pl","Polski"],["uk","Українська"],["ru","Русский"],["ja","日本語"]];
+
+/* Ouvre Google Traduction dans un nouvel onglet avec le texte à traduire (la page actuelle reste ouverte). */
+function ouvrirTraduction(code, texte) {
+  declencherProtocoleSansPerdrePage("https://translate.google.com/?sl=fr&tl=" + encodeURIComponent(code) + "&text=" + encodeURIComponent(texte) + "&op=translate");
+}
+
+/* Prépare le bouton et la liste des langues ; lireTexte() renvoie le message à traduire. */
+function initialiserTraduction(lireTexte) {
+  const bouton = document.getElementById("translate-btn");
+  const panneau = document.getElementById("translate-panel");
+  const liste = document.getElementById("langues");
+  if (!bouton || !panneau || !liste) { return; }
+  liste.textContent = "";
+  LANGUES_TRADUCTION.forEach(function (l) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn btn-copy btn-lang";
+    b.textContent = l[1];
+    b.lang = l[0];
+    b.addEventListener("click", function () { ouvrirTraduction(l[0], lireTexte()); });
+    liste.appendChild(b);
+  });
+  bouton.addEventListener("click", function () {
+    const cache = panneau.classList.toggle("hidden");
+    bouton.setAttribute("aria-expanded", cache ? "false" : "true");
+  });
+}
+
+
+/* ===== SECTION : Utilitaires ===== */
+/* Raccourci pour trouver un élément par son identifiant. */
+function el(id) { return document.getElementById(id); }
+
+/* Pose les couleurs et le motif du thème choisi par la personne qui a créé la fiche. */
+function appliquerTheme(id) {
+  const t = THEMES[id] || THEMES[THEME_DEFAUT];
+  const r = document.documentElement.style;
+  r.setProperty("--p1", t.p[0]); r.setProperty("--p2", t.p[1]);
+  r.setProperty("--p3", t.p[2]); r.setProperty("--p4", t.p[3]);
+  r.setProperty("--accent", t.accent); r.setProperty("--bg", t.bg);
+  document.body.style.backgroundColor = t.bg;
+  document.body.style.backgroundImage = urlMotif(t);
+  document.body.style.backgroundSize = t.taille ? t.taille + "px" : "";
+}
+
+/* Base64 « adapté aux adresses » -> octets. */
+function b64uVersOctets(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) { s += "="; }
+  return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); });
+}
+
+/* Déchiffre la fiche (AES-GCM) : 12 premiers octets = vecteur, le reste = texte chiffré. Lève une erreur si la clé est fausse. */
+async function dechiffrer(charge, cle) {
+  const o = b64uVersOctets(charge);
+  const k = await crypto.subtle.importKey("raw", b64uVersOctets(cle), "AES-GCM", false, ["decrypt"]);
+  const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: o.slice(0, 12) }, k, o.slice(12));
+  return JSON.parse(new TextDecoder("utf-8").decode(clair));
+}
+
+/* Appelle une fonction du service d’hébergement. */
+async function rpc(nom, corps) {
+  const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + nom, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "apikey": SUPABASE_CLE },
+    body: JSON.stringify(corps)
+  });
+  if (!r.ok) { throw new Error("http " + r.status); }
+  return r.json();
+}
+
+/* ===== SECTION : Affichages d’état ===== */
+/* Montre un message à la place des boutons (lien incomplet, fiche absente, réseau coupé). */
+function montrerMessage(texte, avecBouton) {
+  el("display-message").textContent = "";
+  el("display-message").classList.add("hidden");
+  el("action-zone").classList.add("hidden");
+  el("locked-zone").classList.remove("hidden");
+  el("locked-text").textContent = texte;
+  el("retry-btn").classList.toggle("hidden", !avecBouton);
+}
+function verrouiller() { montrerMessage("Accès restreint. Veuillez scanner la puce NFC physique pour activer les options de contact.", false); }
+/* Lien sans identifiant ou sans clé : on le dit clairement plutôt que d’afficher un simple refus. */
+function lienIncomplet() { montrerMessage("Lien incomplet : il manque une partie de l’adresse (identifiant ou clé).", false); }
+
+/* ===== SECTION : Affichage de la fiche ===== */
+let dernierTexteAlerte = "";
+let FICHE = null;
+
+/* Vérifie qu’un numéro ne contient que + et des chiffres (évite tout lien piégé). */
+function numeroValide(n) { return /^\\+?[0-9]{6,16}$/.test(n); }
+
+/* Affiche la fiche déchiffrée : tout passe par textContent (jamais de HTML venant des données). */
+function afficher(f) {
+  FICHE = f;
+  dernierTexteAlerte = String(f.texteSMSSansGPS || "");
+  appliquerTheme(f.theme);
+  el("display-name").textContent = f.nomEnfant || "";
+  el("display-message").textContent = f.messageAffiche || "";
+  el("display-signature").textContent = f.signatureParent || f.nomParent || "";
+  el("signature-zone").classList.remove("hidden");
+  const callBtn = el("call-btn");
+  if (numeroValide(f.telephone)) {
+    callBtn.href = "tel:" + f.telephone;
+    callBtn.textContent = "📞 Appeler le " + (f.telephoneAffichage || f.telephone);
+  } else {
+    callBtn.classList.add("hidden");
+  }
+  el("action-zone").classList.remove("hidden");
+  initialiserTraduction(function () { return String(FICHE.messageAffiche || ""); });
+}
+
+/* Ouvre un lien tel: ou sms: via un lien temporaire (target _blank) pour ne pas perdre l’onglet actif. */
+function declencherProtocoleSansPerdrePage(uri) {
+  const lienTemp = document.createElement("a");
+  lienTemp.href = uri;
+  lienTemp.target = "_blank";
+  lienTemp.rel = "noopener noreferrer";
+  lienTemp.style.display = "none";
+  document.body.appendChild(lienTemp);
+  lienTemp.click();
+  setTimeout(function () { if (lienTemp.parentNode) { lienTemp.parentNode.removeChild(lienTemp); } }, 300);
+}
+
+/* Ouvre l’appli SMS. Séparateur : & sur iOS et iPadOS, ? sur Android. */
+function ouvrirAppSMS(texteComplet) {
+  dernierTexteAlerte = texteComplet;
+  if (!numeroValide(FICHE.telephone)) { return; }
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  const separateur = isIOS ? "&" : "?";
+  declencherProtocoleSansPerdrePage("sms:" + FICHE.telephone + separateur + "body=" + encodeURIComponent(texteComplet));
+}
+
+/* Envoie la position GPS par SMS ; en cas d’échec, affiche le bouton « sans GPS ». */
+function envoyerSMSAvecPosition() {
+  const status = el("status-text");
+  const fallbackBtn = el("fallback-sms-btn");
+  if (!navigator.geolocation) {
+    status.textContent = "La géolocalisation n’est pas supportée par ce téléphone.";
+    fallbackBtn.style.display = "flex";
+    return;
+  }
+  status.textContent = "Recherche de la position GPS en cours...";
+  navigator.geolocation.getCurrentPosition(
+    function (position) {
+      const lienMaps = "https://maps.google.com/?q=" + position.coords.latitude + "," + position.coords.longitude;
+      status.textContent = "Position trouvée ! Ouverture des SMS... Revenez ici après l’envoi pour appeler ou renvoyer.";
+      ouvrirAppSMS(String(FICHE.texteSMSBase || "") + lienMaps);
+    },
+    function () {
+      status.textContent = "Impossible d’obtenir le GPS (autorisation refusée ou signal faible).";
+      fallbackBtn.style.display = "flex";
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+  );
+}
+
+/* Envoie le SMS de secours, sans position. */
+function envoyerSMSSansPosition() {
+  el("status-text").textContent = "Ouverture des SMS... Revenez ici après l’envoi si besoin.";
+  ouvrirAppSMS(String(FICHE.texteSMSSansGPS || ""));
+}
+
+/* Copie le dernier message d’alerte ; repli par sélection si l’API presse-papiers manque. */
+async function copierMessageAlerte() {
+  const status = el("status-text");
+  const texteACopier = dernierTexteAlerte + " (Numéro : " + (FICHE.telephoneAffichage || FICHE.telephone || "") + ")";
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(texteACopier);
+      status.textContent = "Message d’alerte copié dans le presse-papiers.";
+      return;
+    }
+  } catch (e) { /* repli classique ci-dessous */ }
+  const zoneTexte = document.createElement("textarea");
+  zoneTexte.value = texteACopier;
+  zoneTexte.setAttribute("readonly", "");
+  zoneTexte.style.position = "absolute";
+  zoneTexte.style.left = "-9999px";
+  document.body.appendChild(zoneTexte);
+  zoneTexte.select();
+  try {
+    document.execCommand("copy");
+    status.textContent = "Message d’alerte copié dans le presse-papiers.";
+  } catch (err) {
+    status.textContent = "Copie impossible automatiquement sur cet appareil.";
+  }
+  document.body.removeChild(zoneTexte);
+}
+
+/* ===== SECTION : Démarrage ===== */
+/* Lit le lien (?i=identifiant et #clé), récupère la fiche chiffrée, la déchiffre et l’affiche. */
+async function demarrer() {
+  appliquerTheme("classique");
+  if (DONNEES_APERCU) {                       /* mode aperçu de l’éditeur : aucune connexion */
+    if (DONNEES_APERCU.fiche) { afficher(DONNEES_APERCU.fiche); } else { verrouiller(); }
+    return;
+  }
+  const id = new URLSearchParams(window.location.search).get("i") || "";
+  const cle = window.location.hash.slice(1);
+  if (!/^[A-Za-z0-9]{8,16}$/.test(id) || !/^[A-Za-z0-9_-]{16,64}$/.test(cle)) { lienIncomplet(); return; }
+  if (SUPABASE_URL.indexOf("A_REMPLIR") === 0) { montrerMessage("Service non configuré.", false); return; }
+  try {
+    const charge = await rpc("sos_lire", { p_id: id });
+    if (!charge) { montrerMessage("Cette fiche n’existe plus. Contactez la personne qui vous a remis cette puce.", false); return; }
+    let fiche;
+    try { fiche = await dechiffrer(charge, cle); } catch (e) { verrouiller(); return; }   /* mauvaise clé */
+    afficher(fiche);
+  } catch (e) {
+    montrerMessage("Connexion impossible. Vérifiez internet puis réessayez.", true);
+  }
+}
+
+el("sms-btn").addEventListener("click", envoyerSMSAvecPosition);
+el("fallback-sms-btn").addEventListener("click", envoyerSMSSansPosition);
+el("copy-btn").addEventListener("click", copierMessageAlerte);
+el("retry-btn").addEventListener("click", function () { window.location.reload(); });
+window.addEventListener("error", function () { montrerMessage("Un problème est survenu, recommence.", true); });
+demarrer();
+</sc${'ript'}>
+</body>
+</html>
+`;
+
+/* ===== SECTION : Fichier autonome (ancien format) ===== */
+/* JSON -> UTF-8 -> Base64 -> chaîne inversée. */
+function encoderDonnees(objet){
+  const octets = new TextEncoder().encode(JSON.stringify(objet));
+  let bin = '';
+  octets.forEach(o => { bin += String.fromCharCode(o); });
+  return btoa(bin).split('').reverse().join('');
+}
+/* Chaîne inversée -> Base64 -> UTF-8 -> JSON ; refuse tout schéma inattendu. */
+function decoderDonnees(chaine){
+  if (!/^[A-Za-z0-9+/=]+$/.test(chaine) || chaine.length > MAX_IMPORT) throw new Error('format');
+  const bin = atob(chaine.split('').reverse().join(''));
+  const octets = Uint8Array.from(bin, c => c.charCodeAt(0));
+  const objet = JSON.parse(new TextDecoder('utf-8').decode(octets));
+  const cles = Object.keys(objet);
+  if (cles.length !== CHAMPS_JSON.length || !cles.every(k => CHAMPS_JSON.includes(k))) throw new Error('schema');
+  CHAMPS_JSON.forEach(k => { if (typeof objet[k] !== 'string') throw new Error('type'); });
+  return objet;
+}
+/* Fabrique l’index.html autonome : thème choisi + données encodées. */
+function genererPage(cfg, themeId){
+  const donnees = {};
+  CHAMPS_JSON.forEach(c => { donnees[c] = cfg[c]; });
+  return MODELE_PAGE
+    .split('__THEME_ID__').join(themeId)
+    .split('/*__THEME_CSS__*/').join(cssTheme(themeId))
+    .split('__CHAINE__').join(encoderDonnees(donnees));
+}
+
+/* ===== SECTION : Aperçu fidèle (le vrai lecteur dans un cadre isolé, sans connexion) ===== */
+function chargeUtile(cfg){
+  const o = {};
+  CHAMPS_TEXTE.forEach(c => { o[c] = cfg[c]; });
+  o.theme = themeChoisi;
+  return o;
+}
+function rendreApercu(cfg){
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const donnees = JSON.stringify({ fiche: mode === 'scan' ? chargeUtile(cfg) : null }).replace(/</g, '\\u003c');
+  champ('apercu').srcdoc = MODELE_LECTEUR.replace('const DONNEES_APERCU = null;', 'const DONNEES_APERCU = ' + donnees + ';');
+}
+
+/* ===== SECTION : Publication ===== */
+/* Vérifie les champs indispensables avant publication. */
+function verifierFiche(cfg){
+  if (!cfg.nomEnfant.trim()) return 'Indiquez le prénom de l’enfant.';
+  if (!/^\+?[0-9]{6,16}$/.test(cfg.telephone)) return 'Le numéro au format international est invalide (exemple : +33600000000).';
+  return '';
+}
+/* Crée ou met à jour la fiche chiffrée sur le service d’hébergement. */
+async function publier(){
+  const cfg = lireFormulaire();
+  const pb = verifierFiche(cfg);
+  if (pb) { dire(pb); return; }
+  const bouton = champ('btnPublier');
+  bouton.disabled = true;
+  dire('Chiffrement et envoi en cours…');
+  try {
+    const p = profils[profilCourant];
+    if (!p.serveurId) {
+      /* Première publication : identifiant, clé de chiffrement et code de modification tirés au hasard. */
+      const cle = secretAleatoire(16), code = secretAleatoire(16);
+      const charge = await chiffrer(chargeUtile(cfg), cle);
+      let id = '', ok = false;
+      for (let essai = 0; essai < 3 && !ok; essai++) {
+        id = idAleatoire(10);
+        try { ok = await rpc('sos_creer', { p_id: id, p_charge: charge, p_modif_hash: await empreinte(code) }); }
+        catch (e) { if (String(e.message).indexOf('duplicate') < 0) throw e; }
+      }
+      if (!ok) throw new Error('duplicate');
+      Object.assign(p, { serveurId: id, cle: cle, codeModif: code });
+    } else {
+      /* Mise à jour : même identifiant, même clé, donc même lien pour la puce. */
+      const charge = await chiffrer(chargeUtile(cfg), p.cle);
+      const ok = await rpc('sos_modifier', { p_id: p.serveurId, p_modif_hash: await empreinte(p.codeModif), p_charge: charge });
+      if (!ok) throw new Error('refus');
+    }
+    modifie = false;
+    ecrireProfils();
+    majListeProfils();
+    majPublication();
+    dire('Fiche publiée. Copiez le lien et écrivez-le sur la puce.');
+  } catch (e) {
+    dire(String(e.message) === 'refus' ? 'Le service a refusé la modification (fiche absente ou code invalide).' : phraseErreur(e));
+  } finally {
+    bouton.disabled = false;
+  }
+}
+/* Retire la fiche de l’hébergement : le lien cesse de fonctionner. */
+async function retirer(){
+  const p = profils[profilCourant];
+  if (!p || !p.serveurId) return;
+  if (!confirm('Retirer cette fiche de l’hébergement ? Le lien et la puce ne fonctionneront plus. Action définitive.')) return;
+  try {
+    await rpc('sos_supprimer', { p_id: p.serveurId, p_modif_hash: await empreinte(p.codeModif) });
+    delete p.serveurId; delete p.cle; delete p.codeModif;
+    ecrireProfils();
+    majListeProfils();
+    majPublication();
+    dire('Fiche retirée de l’hébergement.');
+  } catch (e) { dire(phraseErreur(e)); }
+}
+
+/* ===== SECTION : Import et export ===== */
+/* Ne garde que les champs connus, en texte borné : protège contre un fichier piégé. */
+function nettoyerProfil(o){
+  const p = {};
+  CHAMPS_JSON.concat(['urlBase']).forEach(k => { p[k] = typeof o[k] === 'string' ? o[k].slice(0, 500) : (DEFAUTS[k] || ''); });
+  p.theme = THEMES[o.theme] ? o.theme : THEME_DEFAUT;
+  p.genre = ACCORDS[o.genre] ? o.genre : 'n';
+  p.styleTexte = ['simple','rassurant','court'].includes(o.styleTexte) ? o.styleTexte : 'simple';
+  p.autoTextes = o.autoTextes === true;
+  if (/^[A-Za-z0-9]{8,16}$/.test(o.serveurId || '') && /^[A-Za-z0-9_-]{16,64}$/.test(o.cle || '') && /^[A-Za-z0-9_-]{16,64}$/.test(o.codeModif || '')) {
+    p.serveurId = o.serveurId; p.cle = o.cle; p.codeModif = o.codeModif;
+  }
+  return p;
+}
+/* Lit un ancien index.html : extrait la constante et le thème, puis crée une fiche. */
+function importerFichier(fichier){
+  if (!fichier) return;
+  if (fichier.size > MAX_IMPORT * 4) { dire('Fichier refusé : trop volumineux. Rien n’a été modifié.'); return; }
+  const lecteur = new FileReader();
+  lecteur.onload = function(){
+    try {
+      const texte = String(lecteur.result);
+      const m = /const TAG_DATA_OBFUSCATED = "([^"]+)";/.exec(texte);
+      if (!m) throw new Error('absent');
+      const cfg = decoderDonnees(m[1]);
+      const t = /<body[^>]*data-theme="([a-z]+)"/.exec(texte);
+      nouveauProfil(Object.assign({}, cfg, { urlBase:'', theme: t && THEMES[t[1]] ? t[1] : THEME_DEFAUT, genre:'n', styleTexte:'simple', autoTextes:false }));
+      dire('Fichier importé. Vous pouvez maintenant publier la fiche pour obtenir un lien hébergé.');
+    } catch (e) {
+      dire('Fichier refusé : ce n’est pas un index.html de ce format. Rien n’a été modifié.');
+    }
+  };
+  lecteur.readAsText(fichier);
+}
+/* Importe une sauvegarde de fiches (JSON) après vérification. */
+function importerProfils(fichier){
+  if (!fichier) return;
+  if (fichier.size > MAX_IMPORT * 10) { dire('Fichier refusé : trop volumineux. Rien n’a été modifié.'); return; }
+  const lecteur = new FileReader();
+  lecteur.onload = function(){
+    try {
+      const o = JSON.parse(String(lecteur.result));
+      if (!o || o.version !== 3 || typeof o.fiches !== 'object') throw new Error('format');
+      const ids = Object.keys(o.fiches).slice(0, 50);
+      ids.forEach(id => { profils['fiche-import-' + id.replace(/[^A-Za-z0-9-]/g, '').slice(0, 30)] = nettoyerProfil(o.fiches[id]); });
+      ecrireProfils();
+      const reste = Object.keys(profils);
+      charger(reste[reste.length - 1]);
+      dire(ids.length + ' fiche(s) importée(s).');
+    } catch (e) {
+      dire('Sauvegarde refusée : fichier invalide. Rien n’a été modifié.');
+    }
+  };
+  lecteur.readAsText(fichier);
+}
+/* Télécharge un fichier texte. */
+function telechargerTexte(nom, texte, type){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([texte], { type: type + ';charset=utf-8' }));
+  a.download = nom;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+/* Copie un texte ; message clair si le navigateur refuse. */
+function copier(texte, ok){
+  const echec = () => dire('Copie impossible ici : sélectionnez le texte à la main.');
+  try { navigator.clipboard.writeText(texte).then(() => dire(ok), echec); } catch (e) { echec(); }
+}
+
+/* ===== SECTION : Événements et démarrage ===== */
+/* Garde la signature identique au parent quand la case est cochée. */
+function synchroniser(){
+  if (champ('synchroSignature').checked) champ('signatureParent').value = champ('nomParent').value;
+}
+function brancher(){
+  const speciaux = ['nomEnfant','messageAffiche','texteSMSBase','texteSMSSansGPS'];
+  CHAMPS_JSON.filter(c => !speciaux.includes(c)).forEach(c => champ(c).addEventListener('input', () => majTout(true)));
+  /* Le prénom met à jour les textes tant qu’ils sont automatiques. */
+  champ('nomEnfant').addEventListener('input', () => { if (autoTextes) appliquerTextes(); majTout(true); });
+  /* Modifier un texte à la main désactive le remplacement automatique. */
+  ['messageAffiche','texteSMSBase','texteSMSSansGPS'].forEach(c => champ(c).addEventListener('input', () => { autoTextes = false; majInfoAuto(); majTout(true); }));
+  document.querySelectorAll('input[name=genre]').forEach(r => r.addEventListener('change', () => {
+    genre = r.value; if (autoTextes) appliquerTextes(); majTout(true);
+  }));
+  champ('styleTexte').addEventListener('change', e => { styleTexte = e.target.value; if (autoTextes) appliquerTextes(); majTout(true); });
+  champ('btnProposer').addEventListener('click', () => { appliquerTextes(); majTout(true); dire('Textes proposés selon le prénom, le genre et le style.'); });
+  champ('urlBase').addEventListener('input', () => majTout(false));
+  champ('nomParent').addEventListener('input', () => { synchroniser(); majTout(true); });
+  champ('synchroSignature').addEventListener('change', () => { synchroniser(); majTout(true); });
+  champ('signatureParent').addEventListener('input', () => {
+    if (champ('signatureParent').value !== champ('nomParent').value) champ('synchroSignature').checked = false;
+  });
+  champ('telephoneSaisi').addEventListener('input', e => {
+    champ('telephone').value = versInternational(e.target.value);
+    champ('telephoneAffichage').value = versAffichage(e.target.value);
+    majTout(true);
+  });
+  champ('choixProfil').addEventListener('change', e => charger(e.target.value));
+  champ('btnNouveau').addEventListener('click', () => nouveauProfil());
+  champ('btnSupprimerProfil').addEventListener('click', () => {
+    const p = profils[profilCourant];
+    if (!p) return;
+    const avert = p.serveurId ? ' Attention : la fiche reste en ligne et vous perdez son code de modification.' : '';
+    if (!confirm('Supprimer cette fiche de cet appareil ?' + avert)) return;
+    delete profils[profilCourant];
+    ecrireProfils();
+    const reste = Object.keys(profils);
+    if (reste.length) charger(reste[0]); else { profilCourant = null; nouveauProfil(); }
+  });
+  champ('btnNouvelleCle').addEventListener('click', () => {
+    if (champ('cleAleatoire').value && !confirm('Une nouvelle clé oblige à réécrire la puce NFC. Continuer ?')) return;
+    champ('cleAleatoire').value = nouvelleCle();
+    majTout(false);
+  });
+  document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => majTout(false)));
+  champ('btnPublier').addEventListener('click', publier);
+  champ('btnRetirer').addEventListener('click', retirer);
+  champ('btnCopierLien').addEventListener('click', () => copier(champ('lienHeberge').value, 'Lien copié. Écrivez-le sur la puce (un seul enregistrement lien).'));
+  champ('btnCopierURL').addEventListener('click', () => copier(champ('urlNFC').value, 'URL copiée.'));
+  champ('btnTelecharger').addEventListener('click', () => { telechargerTexte('index.html', genererPage(lireFormulaire(), themeChoisi), 'text/html'); dire('index.html téléchargé.'); });
+  champ('btnCopierHTML').addEventListener('click', () => copier(genererPage(lireFormulaire(), themeChoisi), 'Code HTML copié.'));
+  champ('btnExporter').addEventListener('click', () => { telechargerTexte('sos-fiches-sauvegarde.json', JSON.stringify({ version: 3, fiches: profils }), 'application/json'); dire('Sauvegarde téléchargée. Elle contient vos codes de modification : gardez-la en lieu sûr.'); });
+  champ('btnEffacerTout').addEventListener('click', () => {
+    if (!confirm('Effacer toutes les fiches de cet appareil ? Les fiches en ligne restent, mais vous perdez leurs codes de modification.')) return;
+    profils = {}; profilCourant = null;
+    ecrireProfils();
+    nouveauProfil();
+    dire('Toutes les données de cet appareil ont été effacées.');
+  });
+  champ('fichierProfils').addEventListener('change', e => importerProfils(e.target.files[0]));
+  const z = champ('zoneDepot');
+  z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('survol'); });
+  z.addEventListener('dragleave', () => z.classList.remove('survol'));
+  z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('survol'); importerFichier(e.dataTransfer.files[0]); });
+  champ('fichierImport').addEventListener('change', e => importerFichier(e.target.files[0]));
+}
+/* Démarrage : thèmes, fiches enregistrées ou première fiche vide. */
+function demarrer(){
+  construireThemes();
+  profils = lireProfils();
+  brancher();
+  const ids = Object.keys(profils);
+  if (ids.length) charger(ids[0]); else nouveauProfil();
+}
+window.addEventListener('error', () => dire('Un problème est survenu, recommence.'));
+demarrer();
+</script>
+</body>
+</html>

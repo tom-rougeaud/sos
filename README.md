@@ -1,0 +1,11 @@
+# Fiches SOS pour puce NFC
+
+Outil pour fabriquer des fiches d’urgence ouvertes au scan d’une puce NFC (retrouver un enfant perdu).
+
+- `editeur/` : l’éditeur (thèmes colorés, genre, textes automatiques, aperçu, publication).
+- `v/` : le lecteur, page affichée quand on scanne la puce.
+- `index.html` : page d’accueil neutre.
+
+Les fiches sont chiffrées sur l’appareil avant d’être envoyées : l’hébergement ne garde que du texte illisible. Aucune donnée personnelle n’est écrite dans ce dépôt.
+
+Licence : CC BY-NC 4.0 · Auteur : Tom Rougeaud · Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic).
