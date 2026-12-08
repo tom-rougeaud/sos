@@ -32,9 +32,15 @@ h1{font-size:1.8rem;margin-bottom:12px;color:var(--text);word-break:break-word}
 .hidden{display:none}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 .ico{flex:none}
-.langues{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.btn-lang{margin:0;min-height:48px;font-size:1rem}
-.note-trad{font-size:.8rem;line-height:1.4;margin-top:6px}
+.trad{margin-top:14px;border:2px solid var(--accent);border-radius:14px;background:var(--bg);text-align:left}
+.trad summary{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;font-size:.95rem;font-weight:700;color:var(--text);cursor:pointer;list-style:none}
+.trad summary::-webkit-details-marker{display:none}
+.trad summary:focus-visible{outline:3px solid #1f2937;outline-offset:2px;border-radius:12px}
+.trad[open] summary{border-bottom:2px dashed var(--accent)}
+.langues{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px}
+.btn-lang{margin:0;min-height:44px;font-size:.95rem;padding:8px}
+.trad-resultat{margin:0 10px 8px;padding:12px;border-radius:12px;background:#fff;border-left:6px solid var(--p1);font-size:1.05rem;line-height:1.5;color:var(--text)}
+.note-trad{font-size:.75rem;line-height:1.3;color:var(--muted);padding:0 10px 10px}
 
 </style>
 </head>
@@ -52,23 +58,23 @@ h1{font-size:1.8rem;margin-bottom:12px;color:var(--text);word-break:break-word}
     <button id="sms-btn" class="btn btn-sms" type="button">📍 Envoyer ma position par SMS</button>
     <button id="fallback-sms-btn" class="btn btn-fallback" type="button">✉️ Envoyer le SMS sans GPS</button>
     <button id="copy-btn" class="btn btn-copy" type="button">📋 Copier le texte d’alerte</button>
-    <!-- Traduction du message : s’ouvre dans un nouvel onglet, seulement quand la personne appuie -->
-    <button id="translate-btn" class="btn btn-copy" type="button" aria-expanded="false" aria-controls="translate-panel">
-      <!-- Icône « traduire » (Material Design Icons, licence Apache 2.0) -->
-      <svg class="ico" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="currentColor"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
-      Traduire · Translate
-    </button>
-    <div id="translate-panel" class="return-tip hidden">
-      <p><strong>Choisissez une langue · Choose a language</strong></p>
-      <div class="langues" id="langues"></div>
-      <p class="note-trad">Ouvre Google Traduction dans un nouvel onglet. Seul le message affiché est envoyé. · Opens Google Translate in a new tab. Only the displayed message is sent.</p>
-    </div>
-
     <p id="status-text" class="status" role="status" aria-live="polite"></p>
     <div class="return-tip">
       <strong>Besoin de faire les deux actions ou de revenir ?</strong><br>
       Après l’ouverture des SMS ou de l’appel, revenez sur cet onglet du navigateur (ou rescannez la puce NFC si la page a été fermée).
     </div>
+    <!-- Traduction du message : repliée par défaut (accordéon) pour libérer l’écran -->
+    <details id="translate-details" class="trad">
+      <summary>
+        <!-- Icône « traduire » (Material Design Icons, licence Apache 2.0) -->
+        <svg class="ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+        Traduire · Translate
+      </summary>
+      <div class="langues" id="langues"></div>
+      <p class="trad-resultat hidden" id="trad-resultat" role="status" aria-live="polite"></p>
+      <p class="note-trad" id="note-trad">Traduction · Translation</p>
+    </details>
+
   </div>
 
   <!-- Message si le lien est incomplet, la clé fausse, la fiche absente ou le réseau coupé -->
@@ -123,34 +129,66 @@ function cssTheme(id){
 
 
 
-/* ===== SECTION : Traduction du message (lien vers Google Traduction, sans clé ni appel automatique) ===== */
-/* Langues proposées : code Google + nom écrit dans la langue elle-même, pour être reconnu par la personne. */
-const LANGUES_TRADUCTION = [["en","English"],["es","Español"],["de","Deutsch"],["it","Italiano"],["pt","Português"],["nl","Nederlands"],["ar","العربية"],["zh-CN","中文"],["tr","Türkçe"],["ro","Română"],["pl","Polski"],["uk","Українська"],["ru","Русский"],["ja","日本語"]];
+/* ===== SECTION : Traduction du message ===== */
+/* Langues proposées : code, code du traducteur du navigateur, nom écrit dans la langue elle-même. */
+const LANGUES_TRADUCTION = [["en","en","English"],["es","es","Español"],["de","de","Deutsch"],["it","it","Italiano"],["pt","pt","Português"],["nl","nl","Nederlands"],["ar","ar","العربية"],["zh-CN","zh","中文"],["tr","tr","Türkçe"],["ro","ro","Română"],["pl","pl","Polski"],["uk","uk","Українська"],["ru","ru","Русский"],["ja","ja","日本語"]];
 
-/* Ouvre Google Traduction dans un nouvel onglet avec le texte à traduire (la page actuelle reste ouverte). */
+/* Ouvre Google Traduction dans un nouvel onglet (repli) ; la page actuelle reste ouverte. */
 function ouvrirTraduction(code, texte) {
   declencherProtocoleSansPerdrePage("https://translate.google.com/?sl=fr&tl=" + encodeURIComponent(code) + "&text=" + encodeURIComponent(texte) + "&op=translate");
 }
 
-/* Prépare le bouton et la liste des langues ; lireTexte() renvoie le message à traduire. */
+/* Attend une promesse au plus « ms » millisecondes ; renvoie null passé ce délai (évite une page bloquée). */
+function avecDelai(promesse, ms) {
+  return Promise.race([promesse, new Promise(function (resolve) { setTimeout(function () { resolve(null); }, ms); })]);
+}
+
+/* Traduit sur place avec le traducteur intégré au navigateur (sur l’appareil, rien n’est envoyé).
+   Utilisé seulement si la langue est déjà prête (aucun téléchargement à attendre), avec un délai sur chaque étape.
+   Renvoie null si indisponible ou trop lent : la page bascule alors sur Google Traduction. */
+async function traduireSurPlace(codeNavigateur, texte) {
+  try {
+    if (!("Translator" in self)) { return null; }
+    const options = { sourceLanguage: "fr", targetLanguage: codeNavigateur };
+    const dispo = await avecDelai(self.Translator.availability(options), 2000);   /* 2 s pour répondre */
+    if (dispo !== "available") { return null; }
+    const travail = (async function () { return await (await self.Translator.create(options)).translate(texte); })();
+    return await avecDelai(travail, 8000);                                         /* 8 s pour traduire */
+  } catch (e) {
+    return null;
+  }
+}
+
+/* Prépare l’accordéon et la liste des langues ; lireTexte() renvoie le message à traduire. */
 function initialiserTraduction(lireTexte) {
-  const bouton = document.getElementById("translate-btn");
-  const panneau = document.getElementById("translate-panel");
   const liste = document.getElementById("langues");
-  if (!bouton || !panneau || !liste) { return; }
+  const resultat = document.getElementById("trad-resultat");
+  const note = document.getElementById("note-trad");
+  if (!liste || !resultat) { return; }
   liste.textContent = "";
   LANGUES_TRADUCTION.forEach(function (l) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "btn btn-copy btn-lang";
-    b.textContent = l[1];
+    b.textContent = l[2];
     b.lang = l[0];
-    b.addEventListener("click", function () { ouvrirTraduction(l[0], lireTexte()); });
+    b.addEventListener("click", async function () {
+      const texte = lireTexte();
+      resultat.classList.remove("hidden");
+      resultat.textContent = "…";
+      const traduit = await traduireSurPlace(l[1], texte);
+      if (traduit) {                                   /* mode direct : traduction affichée ici */
+        resultat.lang = l[0];
+        resultat.dir = (l[1] === "ar") ? "rtl" : "ltr";
+        resultat.textContent = traduit;
+        note.textContent = "Traduit sur cet appareil · Translated on this device";
+      } else {                                         /* repli : Google Traduction dans un nouvel onglet */
+        resultat.classList.add("hidden");
+        note.textContent = "Ouvre Google Traduction (seul le message est envoyé) · Opens Google Translate (only the message is sent)";
+        ouvrirTraduction(l[0], texte);
+      }
+    });
     liste.appendChild(b);
-  });
-  bouton.addEventListener("click", function () {
-    const cache = panneau.classList.toggle("hidden");
-    bouton.setAttribute("aria-expanded", cache ? "false" : "true");
   });
 }
 
