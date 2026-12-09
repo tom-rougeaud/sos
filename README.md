@@ -1,4 +1,4 @@
-# Fiches SOS pour puce NFC
+# Fil d’Ariane — fiches pour puce NFC (un scan, un parent au bout du fil)
 
 Outil pour fabriquer des fiches d’urgence ouvertes au scan d’une puce NFC (retrouver un enfant perdu).
 

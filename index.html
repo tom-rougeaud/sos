@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-Projet : SOS Enfant — pages d’information  ·  Version : 4.0.0  ·  Date : 09/12/2026
+Projet : Fil d’Ariane — pages d’information  ·  Version : 4.0.0  ·  Date : 09/12/2026
 Auteur : Tom Rougeaud  ·  Licence : CC BY-NC 4.0
 Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
 -->
@@ -10,10 +10,10 @@ Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#d9ebe0">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
-<title>SOS Enfant — une puce NFC pour retrouver un enfant perdu</title>
+<title>Fil d’Ariane — un scan, un parent au bout du fil (puce NFC pour retrouver un enfant perdu)</title>
 <meta name="description" content="Une puce NFC dans le sac de l’enfant : la personne qui le trouve scanne et peut appeler le parent. Gratuit, sans compte, données chiffrées.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="SOS Enfant — une puce NFC pour retrouver un enfant perdu">
+<meta property="og:title" content="Fil d’Ariane — un scan, un parent au bout du fil (puce NFC pour retrouver un enfant perdu)">
 <meta property="og:description" content="Une puce NFC dans le sac de l’enfant : la personne qui le trouve scanne et peut appeler le parent. Gratuit, sans compte, données chiffrées.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3CclipPath%20id='c'%3E%3Crect%20width='64'%20height='64'%20rx='14'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg%20clip-path='url%28%23c%29'%3E%3Crect%20width='64'%20height='64'%20fill='%23fbf3e4'/%3E%3Cpath%20d='M0%200h32L0%2032z'%20fill='%23e8a87c'/%3E%3Cpath%20d='M64%200v32L32%200z'%20fill='%237fb7be'/%3E%3Cpath%20d='M0%2064V32l32%2032z'%20fill='%23c9b6e4'/%3E%3Cpath%20d='M64%2064H32l32-32z'%20fill='%23f2d16b'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='21'%20fill='%23ffffff'/%3E%3Cpath%20d='M32%2015c-7.2%200-12.5%205.3-12.5%2012%200%208.6%2012.5%2021%2012.5%2021s12.5-12.4%2012.5-21c0-6.700-5.300-12-12.500-12z'%20fill='%232f5fa7'/%3E%3Ccircle%20cx='32'%20cy='27'%20r='5'%20fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -76,20 +76,20 @@ dd{margin:2px 0 0}
 <body>
 <div class="rayures" aria-hidden="true"></div>
 <div class="haut">
-  <a class="marque" href="./">SOS Enfant</a>
+  <a class="marque" href="./">Fil d’Ariane</a>
   
 </div>
 <main>
 
-<h1>SOS Enfant : une puce NFC pour retrouver un enfant perdu</h1>
-<p class="intro">Un porte-clés ou une carte dans le sac de l’enfant. Une personne qui le trouve approche son téléphone : le numéro du parent s’affiche, avec un bouton pour appeler.</p>
+<h1>Fil d’Ariane : une puce NFC pour retrouver un enfant perdu</h1>
+<p class="intro"><strong>Un scan, un parent au bout du fil.</strong> Un porte-clés ou une carte dans le sac de l’enfant. Une personne qui le trouve approche son téléphone : le numéro du parent s’affiche, avec un bouton pour appeler.</p>
 <a class="gros c4 cta" href="editeur/">✏️ Créer la fiche de contact d’urgence<small>Gratuit, sans compte : prénom, numéro, et c’est prêt pour la puce</small></a>
 <ul class="rassure">
   <li>✔ Gratuit</li><li>✔ Sans compte</li><li>✔ Données chiffrées</li><li>✔ Sans publicité</li>
 </ul>
 
 <div class="encart astuce">
-  <p><strong>Un petit plus, pas une solution.</strong> SOS Enfant ne garantit rien : il ne remplace ni la surveillance d’un adulte ni le numéro appris par cœur. C’est une aide en plus, qui coûte presque rien, pour joindre plus vite un parent si l’enfant est perdu.</p>
+  <p><strong>Un petit plus, pas une solution.</strong> Fil d’Ariane ne garantit rien : il ne remplace ni la surveillance d’un adulte ni le numéro appris par cœur. C’est une aide en plus, qui coûte presque rien, pour joindre plus vite un parent si l’enfant est perdu.</p>
 </div>
 
 <div class="encart attention">
@@ -98,7 +98,7 @@ dd{margin:2px 0 0}
 
 <h2>Par où commencer ?</h2>
 <div class="boutons">
-  <a class="gros c1" href="mission/">1. À quoi ça sert ?<small>Le but de SOS Enfant, ce que c’est et ce que ce n’est pas</small></a>
+  <a class="gros c1" href="mission/">1. À quoi ça sert ?<small>Le but de Fil d’Ariane, ce que c’est et ce que ce n’est pas</small></a>
   <a class="gros c2" href="nfc/">2. Comment ça marche ?<small>La puce NFC expliquée simplement, et pourquoi ça peut échouer</small></a>
   <a class="gros c3" href="acheter/">3. Où trouver une puce ?<small>Quoi taper sur les sites de vente, porte-clés ou carte</small></a>
   <a class="gros c4" href="editeur/">4. Créer la fiche de mon enfant<small>Un outil simple, gratuit, sans compte</small></a>
