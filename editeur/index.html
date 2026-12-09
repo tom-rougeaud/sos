@@ -25,8 +25,9 @@ Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
 @font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url("../polices/patrick-hand-latin-400-normal.woff2") format("woff2")}
 body{margin:0;font-family:Nunito,"Segoe UI",Arial,sans-serif;background:var(--fond);color:var(--nuit);font-size:16px;line-height:1.45;}
 header{background:var(--entete);color:var(--nuit);border-bottom:2px solid #b7d3c2;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
-header h1{margin:0;font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400;font-size:2.4rem;flex:1;min-width:0;line-height:1.25}
-@media (max-width:480px){header h1{font-size:2rem}header{flex-wrap:wrap}}
+header h1{margin:0;font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400;font-size:3rem;flex:1;min-width:0;line-height:1.25}
+@media (max-width:480px){header h1{font-size:2.5rem}header{flex-wrap:wrap}}
+@media (max-width:360px){header h1{font-size:2.3rem;flex:1 1 100%}}
 header h1 small{display:block;margin-top:2px;line-height:1.2}
 /* Bouton « + Ajouter une fiche » : vert profond sur bandeau pastel (appel à l’action bien contrasté) */
 button.ajout{flex:none;margin:0;background:#2f6b4c;color:#fff;border:2px solid #2f6b4c;border-radius:999px;padding:8px 16px;font-size:.95rem;white-space:nowrap}
@@ -47,7 +48,7 @@ fieldset{border:0;padding:0;margin:0 0 14px;min-width:0}
 legend{margin-bottom:6px}
 label{display:block;font-weight:600;margin:8px 0 4px}
 /* Noms des champs à remplir : même police que « Informations de la fiche » (Patrick Hand, une seule graisse), en vert */
-label:not(.case),#titreGenre,legend{font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400;font-size:1.2rem;color:#2f6b4c;line-height:1.25}
+label:not(.case),#titreGenre,legend{font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400;font-size:1.45rem;color:#2e8456;line-height:1.2}
 input[type=text],textarea,select{width:100%;padding:10px;border:1px solid #8da396;border-radius:10px;font:inherit;background:#fff;color:var(--nuit);}
 textarea{min-height:70px;resize:vertical}
 /* Informations importantes (gras) : vert profond plutôt que noir ; inchangé dans les boutons et sur fonds colorés */
@@ -86,7 +87,7 @@ summary{cursor:pointer;font-weight:700;color:var(--ardoise);min-height:32px}
 .entete-fiche h2{margin:0;font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400;font-size:1.5rem}
 /* Sélecteur de fiche : compact, aligné à droite, libellé et liste sur une seule ligne (pleine largeur sur téléphone) */
 .fiche-en-cours{display:flex;align-items:center;gap:8px;flex:0 1 300px;min-width:0;max-width:100%}
-.fiche-en-cours label{margin:0;font-size:1.1rem;white-space:nowrap}
+.fiche-en-cours label{margin:0;font-size:1.3rem;white-space:nowrap}
 .fiche-en-cours select{flex:1 1 auto;width:auto;min-width:0;margin:0;padding:6px 10px;min-height:40px;font-weight:700;border:2px solid var(--accent);background:#eef5f1}
 @media (max-width:520px){.fiche-en-cours{flex:1 1 100%}}
 .guide{background:#fff3c4;border-bottom:2px solid #e0a82e;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
