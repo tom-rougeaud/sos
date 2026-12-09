@@ -9,7 +9,7 @@ Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#d9ebe0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Fil d’Ariane — ce que mon enfant doit savoir</title>
 <meta name="description" content="Trois gestes simples à apprendre à l’enfant pour utiliser sa puce NFC s’il est perdu.">
 <meta property="og:type" content="website">
@@ -19,12 +19,19 @@ Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f6f1e7;color:#22362c;font-size:17px;line-height:1.55;
+/* Polices copiées dans le site (dossier polices/), aucune ressource distante. Titres : Patrick Hand (écriture au feutre). Texte : Nunito. */
+@font-face{font-family:"Nunito";font-weight:400;font-display:swap;src:url("../polices/nunito-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;font-display:swap;src:url("../polices/nunito-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url("../polices/patrick-hand-latin-400-normal.woff2") format("woff2")}
+body{margin:0;font-family:Nunito,"Segoe UI",Arial,sans-serif;background:#f6f1e7;color:#22362c;font-size:17px;line-height:1.55;
   padding-bottom:max(24px,env(safe-area-inset-bottom))}
 .rayures{height:10px;background:linear-gradient(90deg,#e8a87c 0 25%,#7fb7be 25% 50%,#c9b6e4 50% 75%,#f2d16b 75% 100%)}
 .haut{background:#d9ebe0;color:#22362c;border-bottom:2px solid #b7d3c2;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
 .haut a{color:#22362c;text-decoration:none;font-weight:700}
-.haut .marque{font-size:1.1rem}
+.haut .marque{font-size:1.5rem;font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400}
+h1,h2,h3{font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400}
+h1{font-size:2.2rem;line-height:1.1}h2{font-size:1.7rem}h3{font-size:1.35rem}
+.gros,a.cta{font-family:Nunito,"Segoe UI",Arial,sans-serif}
 .haut .retour{font-size:.95rem;border:2px solid #2f6b4c;background:#fff;border-radius:999px;padding:6px 14px;min-height:40px;display:inline-flex;align-items:center}
 main{max-width:720px;margin:0 auto;padding:18px 16px 8px}
 h1{font-size:1.6rem;line-height:1.25;margin:6px 0 10px}

@@ -1,0 +1,4 @@
+Polices incluses dans ce dossier (copiées dans le site, aucun appel à un service externe) :
+- Nunito (400, 700) : Copyright The Nunito Project Authors. Licence SIL Open Font License 1.1 (https://openfontlicense.org).
+- Patrick Hand (400) : Copyright The Patrick Hand Project Authors (Patrick Wagesreiter). Licence SIL Open Font License 1.1.
+Ces polices sont libres : usage, copie et publication autorisés, y compris sur un site public.

@@ -11,7 +11,7 @@ Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
 <!-- Seule connexion autorisée : le service d’hébergement des fiches. frame-src : aperçu intégré. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; frame-src about: data:; connect-src https://*.supabase.co">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; frame-src about: data:; connect-src https://*.supabase.co">
 <title>Fil d’Ariane — éditeur de fiches</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3CclipPath%20id='c'%3E%3Crect%20width='64'%20height='64'%20rx='14'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg%20clip-path='url%28%23c%29'%3E%3Crect%20width='64'%20height='64'%20fill='%23fbf3e4'/%3E%3Cpath%20d='M0%200h32L0%2032z'%20fill='%23e8a87c'/%3E%3Cpath%20d='M64%200v32L32%200z'%20fill='%237fb7be'/%3E%3Cpath%20d='M0%2064V32l32%2032z'%20fill='%23c9b6e4'/%3E%3Cpath%20d='M64%2064H32l32-32z'%20fill='%23f2d16b'/%3E%3Ccircle%20cx='32'%20cy='32'%20r='21'%20fill='%23ffffff'/%3E%3Cpath%20d='M32%2015c-7.2%200-12.5%205.3-12.5%2012%200%208.6%2012.5%2021%2012.5%2021s12.5-12.4%2012.5-21c0-6.700-5.300-12-12.500-12z'%20fill='%232f5fa7'/%3E%3Ccircle%20cx='32'%20cy='27'%20r='5'%20fill='%23ffffff'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
@@ -19,10 +19,14 @@ Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
 /* ===== SECTION : Variables et mise en page ===== */
 :root{--nuit:#22362c;--ardoise:#46604f;--fond:#f3efe6;--accent:#2f6b4c;--entete:#d9ebe0;--alerte:#8a3b2e;--ok:#1f6b4f;--rayon:14px;}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--fond);color:var(--nuit);font-size:16px;line-height:1.45;}
+/* Polices copiées dans le site (dossier polices/), aucune ressource distante. Titres : Patrick Hand (écriture au feutre). Texte : Nunito. */
+@font-face{font-family:"Nunito";font-weight:400;font-display:swap;src:url("../polices/nunito-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Nunito";font-weight:700;font-display:swap;src:url("../polices/nunito-latin-700-normal.woff2") format("woff2")}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url("../polices/patrick-hand-latin-400-normal.woff2") format("woff2")}
+body{margin:0;font-family:Nunito,"Segoe UI",Arial,sans-serif;background:var(--fond);color:var(--nuit);font-size:16px;line-height:1.45;}
 header{background:var(--entete);color:var(--nuit);border-bottom:2px solid #b7d3c2;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
-header h1{margin:0;font-size:1.2rem;flex:1;min-width:0;line-height:1.25}
-@media (max-width:480px){header h1{font-size:1rem}}
+header h1{margin:0;font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400;font-size:1.7rem;flex:1;min-width:0;line-height:1.25}
+@media (max-width:480px){header h1{font-size:1.4rem}}
 /* Bouton « + Ajouter une fiche » : vert profond sur bandeau pastel (appel à l’action bien contrasté) */
 button.ajout{flex:none;margin:0;background:#2f6b4c;color:#fff;border:2px solid #2f6b4c;border-radius:999px;padding:8px 16px;font-size:.95rem;white-space:nowrap}
 button.ajout:hover{background:#255a3f}
@@ -73,7 +77,7 @@ summary{cursor:pointer;font-weight:700;color:var(--ardoise);min-height:32px}
 .etapes li{margin:6px 0}
 .bloc-lien{background:#eef5f1;border:2px solid var(--ok);border-radius:var(--rayon);padding:12px;margin-top:10px}
 .entete-fiche{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:6px}
-.entete-fiche h2{margin:0;font-size:1.1rem}
+.entete-fiche h2{margin:0;font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400;font-size:1.5rem}
 /* Sélecteur de fiche : compact, aligné à droite, libellé et liste sur une seule ligne (pleine largeur sur téléphone) */
 .fiche-en-cours{display:flex;align-items:center;gap:8px;flex:0 1 300px;min-width:0;max-width:100%}
 .fiche-en-cours label{margin:0;font-size:.85rem;white-space:nowrap;color:var(--ardoise)}
@@ -100,7 +104,7 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
 </head>
 <body>
 <header>
-  <h1>Fil d’Ariane<br><small style="font-weight:500;font-size:.8em">Éditeur de fiches NFC d’urgence</small></h1>
+  <h1>Fil d’Ariane<br><small style="font-family:Nunito,Arial,sans-serif;font-weight:700;font-size:.62em">Éditeur de fiches NFC d’urgence</small></h1>
   <button type="button" id="btnNouveau" class="ajout" aria-label="Ajouter une fiche"><span aria-hidden="true">+</span> Ajouter une fiche</button>
 </header>
 
