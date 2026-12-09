@@ -8,7 +8,7 @@ Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#1e2a3a">
+<meta name="theme-color" content="#3f7a58">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>SOS Enfant — comment fonctionne une puce NFC</title>
 <meta name="description" content="La puce NFC expliquée simplement : téléphones compatibles, internet, localisation, et les raisons possibles d’un échec.">
@@ -19,10 +19,10 @@ Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f6f1e7;color:#1e2a3a;font-size:17px;line-height:1.55;
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#f6f1e7;color:#22362c;font-size:17px;line-height:1.55;
   padding-bottom:max(24px,env(safe-area-inset-bottom))}
 .rayures{height:10px;background:linear-gradient(90deg,#e8a87c 0 25%,#7fb7be 25% 50%,#c9b6e4 50% 75%,#f2d16b 75% 100%)}
-.haut{background:#1e2a3a;color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
+.haut{background:#3f7a58;color:#fff;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
 .haut a{color:#fff;text-decoration:none;font-weight:700}
 .haut .marque{font-size:1.1rem}
 .haut .retour{font-size:.95rem;border:2px solid #fff;border-radius:999px;padding:6px 14px;min-height:40px;display:inline-flex;align-items:center}
@@ -34,9 +34,9 @@ p{margin:0 0 12px}
 ul,ol{margin:0 0 12px;padding-left:22px}
 li{margin:5px 0}
 a{color:#2f5fa7}
-.intro{font-size:1.08rem;color:#3d4f66}
+.intro{font-size:1.08rem;color:#46604f}
 .rassure{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;padding:0;list-style:none}
-.rassure li{background:#fff;border:2px solid #c5ccd6;border-radius:999px;padding:6px 12px;font-size:.92rem;font-weight:600;margin:0}
+.rassure li{background:#fff;border:2px solid #c9d6cd;border-radius:999px;padding:6px 12px;font-size:.92rem;font-weight:600;margin:0}
 /* Gros boutons colorés (zone tactile large) */
 .boutons{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:16px 0}
 @media (min-width:700px){.boutons{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -44,30 +44,30 @@ a.gros{display:block;min-height:68px;padding:14px 18px;border-radius:18px;color:
   box-shadow:0 4px 0 rgba(0,0,0,.16)}
 a.gros small{display:block;font-weight:500;font-size:.9rem;opacity:.95;margin-top:2px}
 a.gros:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #d99a00;outline-offset:3px}
-.c1{background:#2f5fa7}.c2{background:#23737f}.c3{background:#6b4fa0}.c4{background:#1f7a5c}.c5{background:#a85a1c}
+.c1{background:#9a6a1a}.c2{background:#23737f}.c3{background:#6b4fa0}.c4{background:#2f6b4c}.c5{background:#b4532f}
 .large{grid-column:1/-1}
 a.cta{margin:16px 0 8px;font-size:1.25rem;min-height:84px;display:flex;flex-direction:column;justify-content:center;text-align:center;border:3px solid #fff;outline:3px solid #1f7a5c}
 .encart{background:#fff;border-left:8px solid #7fb7be;border-radius:12px;padding:12px 14px;margin:14px 0}
 .encart.attention{border-left-color:#c0583b;background:#fff7f3}
 .encart.astuce{border-left-color:#e0a82e;background:#fffaf0}
 .encart p:last-child,.encart ul:last-child{margin-bottom:0}
-details{background:#fff;border:1px solid #c5ccd6;border-radius:14px;padding:10px 14px;margin:10px 0}
+details{background:#fff;border:1px solid #c9d6cd;border-radius:14px;padding:10px 14px;margin:10px 0}
 summary{cursor:pointer;font-weight:700;color:#2f4e73;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
 summary::-webkit-details-marker{display:none}
 /* Flèche (chevron) : indique qu’on peut déplier ; elle se retourne quand la rubrique est ouverte */
 summary::after{content:"";flex:none;width:11px;height:11px;margin:0 6px 4px 0;border-right:3px solid #2f4e73;border-bottom:3px solid #2f4e73;transform:rotate(45deg)}
 details[open]>summary::after{margin:4px 6px 0 0;transform:rotate(-135deg)}
 details[open]>summary{margin-bottom:6px}
-.indice{font-size:.92rem;color:#3d4f66;margin:0 0 6px}
+.indice{font-size:.92rem;color:#46604f;margin:0 0 6px}
 .etapes{list-style:none;padding:0;counter-reset:e}
-.etapes li{counter-increment:e;position:relative;padding:8px 8px 8px 52px;margin:8px 0;background:#fff;border-radius:14px;border:1px solid #dde3ea;min-height:48px}
+.etapes li{counter-increment:e;position:relative;padding:8px 8px 8px 52px;margin:8px 0;background:#fff;border-radius:14px;border:1px solid #d5e0d9;min-height:48px}
 .etapes li::before{content:counter(e);position:absolute;left:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:#2f5fa7;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
 dl{margin:0 0 12px}
 dt{font-weight:700;margin-top:10px}
 dd{margin:2px 0 0}
 .nav-bas{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:22px 0 6px}
 @media (min-width:700px){.nav-bas{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.pied{max-width:720px;margin:10px auto 0;padding:14px 16px;border-top:2px solid #dde3ea;font-size:.92rem;color:#3d4f66;text-align:center}
+.pied{max-width:720px;margin:10px auto 0;padding:14px 16px;border-top:2px solid #d5e0d9;font-size:.92rem;color:#46604f;text-align:center}
 .pied a{display:inline-block;margin:4px 8px;min-height:32px}
 .mot{font-weight:700;background:#fff3c4;border-radius:6px;padding:0 4px}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
