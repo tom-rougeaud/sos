@@ -25,8 +25,9 @@ Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
 @font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url("../polices/patrick-hand-latin-400-normal.woff2") format("woff2")}
 body{margin:0;font-family:Nunito,"Segoe UI",Arial,sans-serif;background:var(--fond);color:var(--nuit);font-size:16px;line-height:1.45;}
 header{background:var(--entete);color:var(--nuit);border-bottom:2px solid #b7d3c2;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
-header h1{margin:0;font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400;font-size:1.7rem;flex:1;min-width:0;line-height:1.25}
-@media (max-width:480px){header h1{font-size:1.4rem}}
+header h1{margin:0;font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400;font-size:2.4rem;flex:1;min-width:0;line-height:1.25}
+@media (max-width:480px){header h1{font-size:2rem}header{flex-wrap:wrap}}
+header h1 small{display:block;margin-top:2px;line-height:1.2}
 /* Bouton « + Ajouter une fiche » : vert profond sur bandeau pastel (appel à l’action bien contrasté) */
 button.ajout{flex:none;margin:0;background:#2f6b4c;color:#fff;border:2px solid #2f6b4c;border-radius:999px;padding:8px 16px;font-size:.95rem;white-space:nowrap}
 button.ajout:hover{background:#255a3f}
@@ -38,7 +39,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;max-
 #barrePublier button{width:100%;max-width:420px;min-height:48px}
 body{padding-bottom:0}
 @media (max-width:899px){body{padding-bottom:72px}}
-@media (min-width:900px){#barrePublier{display:none!important}}
 @media (min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px;align-items:start}
 /* PC : la colonne « publication » reste visible pendant le défilement du formulaire, le bouton Publier est donc toujours à portée */
 main>section[aria-labelledby="titre-pub"]{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}}
@@ -48,6 +48,10 @@ legend{font-weight:700;margin-bottom:6px;color:var(--ardoise)}
 label{display:block;font-weight:600;margin:8px 0 4px}
 input[type=text],textarea,select{width:100%;padding:10px;border:1px solid #8da396;border-radius:10px;font:inherit;background:#fff;color:var(--nuit);}
 textarea{min-height:70px;resize:vertical}
+/* Informations importantes (gras) : vert profond plutôt que noir ; inchangé dans les boutons et sur fonds colorés */
+strong,b{color:#2f6b4c}
+button strong,button b,.principal strong,.ajout strong,.msg-cle strong{color:inherit}
+.msg-cle strong{color:#6b3f00}
 /* Messages importants : cadre ambre bien visible (couleur calme, pas de néon) pour attirer l’attention du parent */
 .msg-cle{background:#fff3d6;border:2px solid #c77d0a;border-radius:var(--rayon);padding:10px 12px 12px;margin:14px 0}
 .msg-cle label{margin-top:0;color:#6b3f00;font-weight:700}
@@ -85,6 +89,9 @@ summary{cursor:pointer;font-weight:700;color:var(--ardoise);min-height:32px}
 @media (max-width:520px){.fiche-en-cours{flex:1 1 100%}}
 .guide{background:#fff3c4;border-bottom:2px solid #e0a82e;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
 .guide a.lienbtn{background:#fff;margin:0}
+.guide{position:relative;padding-right:52px}
+.guide[hidden]{display:none}
+.guide .fermer{position:absolute;top:6px;right:8px;margin:0;min-height:40px;min-width:40px;padding:0;border-radius:50%;border:1px solid #c9a53a;background:#fff;color:#6b3f00;font-size:1.1rem;line-height:1}
 a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);border-radius:10px;color:var(--accent);font-weight:700;text-decoration:none;margin:2px 0}
 .groupe-liste{list-style:none;margin:8px 0;padding:0}
 .groupe-liste li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #d5e0d9;padding:6px 0}
@@ -104,11 +111,12 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
 </head>
 <body>
 <header>
-  <h1>Fil d’Ariane<br><small style="font-family:Nunito,Arial,sans-serif;font-weight:700;font-size:.62em">Éditeur de fiches NFC d’urgence</small></h1>
+  <h1>Fil d’Ariane<br><small style="font-family:Nunito,Arial,sans-serif;font-weight:700;font-size:.4em">Éditeur de fiches NFC d’urgence</small></h1>
   <button type="button" id="btnNouveau" class="ajout" aria-label="Ajouter une fiche"><span aria-hidden="true">+</span> Ajouter une fiche</button>
 </header>
 
-<div class="guide" role="note">
+<div class="guide" id="bandeauGuide" role="note">
+  <button type="button" id="btnFermerGuide" class="fermer" aria-label="Fermer ce bandeau" title="Fermer">✕</button>
   <span><strong>Première visite ?</strong> Lisez d’abord le guide : à quoi ça sert, comment ça marche, où trouver une puce.</span>
   <a class="lienbtn" href="../">📖 Lire le guide</a>
 </div>
@@ -267,11 +275,7 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
 
   <details id="blocApercu">
     <summary>Voir l’aperçu de la fiche</summary>
-  <fieldset style="margin-top:16px">
-    <legend>Aperçu</legend>
-    <label class="case"><input type="radio" name="mode" value="scan" checked> Puce scannée (clé valide)</label>
-    <label class="case"><input type="radio" name="mode" value="direct"> Accès direct sans clé</label>
-  </fieldset>
+  <p class="aide" style="margin-top:12px">Voici ce que voit la personne qui scanne la puce.</p>
   <div class="telephone"><iframe id="apercu" title="Aperçu de la fiche" sandbox="allow-scripts"></iframe></div>
   </details>
 
@@ -1399,8 +1403,7 @@ function chargeUtile(cfg, theme){
   return o;
 }
 function rendreApercu(cfg){
-  const mode = document.querySelector('input[name=mode]:checked').value;
-  const donnees = JSON.stringify({ fiche: mode === 'scan' ? chargeUtile(cfg) : null }).replace(/</g, '\\u003c');
+  const donnees = JSON.stringify({ fiche: chargeUtile(cfg) }).replace(/</g, '\\u003c');
   champ('apercu').srcdoc = MODELE_LECTEUR.replace('const DONNEES_APERCU = null;', 'const DONNEES_APERCU = ' + donnees + ';');
 }
 
@@ -1871,7 +1874,6 @@ function brancher(){
     champ('cleAleatoire').value = nouvelleCle();
     majTout(false);
   });
-  document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => majTout(false)));
   champ('btnPublier').addEventListener('click', publier);
   champ('fichierGroupe').addEventListener('change', e => lireFichierGroupe(e.target.files[0]));
   champ('btnCreerGroupe').addEventListener('click', creerGroupe);
@@ -1935,6 +1937,19 @@ demarrer();
   document.addEventListener('click', () => setTimeout(toutAjuster, 50));
   document.addEventListener('change', () => setTimeout(toutAjuster, 50));
   setTimeout(toutAjuster, 300);
+})();
+
+/* ===== SECTION : Bandeau « Première visite » (fermable, choix mémorisé) ===== */
+(function () {
+  const CLE = 'sosEditeur.v3.guideMasque';   /* clé de stockage : appli + version */
+  const bandeau = champ('bandeauGuide');
+  let masque = false;
+  try { masque = localStorage.getItem(CLE) === '1'; } catch (e) { /* stockage indisponible : le bandeau reste affiché */ }
+  if (masque) bandeau.hidden = true;
+  champ('btnFermerGuide').addEventListener('click', () => {
+    bandeau.hidden = true;
+    try { localStorage.setItem(CLE, '1'); } catch (e) { /* sans stockage, le bandeau reviendra à la prochaine visite */ }
+  });
 })();
 </script>
 </body>
