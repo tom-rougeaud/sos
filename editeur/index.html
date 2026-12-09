@@ -44,8 +44,10 @@ body{padding-bottom:0}
 main>section[aria-labelledby="titre-pub"]{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}}
 section{background:#fff;border-radius:var(--rayon);padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.1);}
 fieldset{border:0;padding:0;margin:0 0 14px;min-width:0}
-legend{font-weight:700;margin-bottom:6px;color:var(--ardoise)}
+legend{margin-bottom:6px}
 label{display:block;font-weight:600;margin:8px 0 4px}
+/* Noms des champs à remplir : même police que « Informations de la fiche » (Patrick Hand, une seule graisse), en vert */
+label:not(.case),#titreGenre,legend{font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400;font-size:1.2rem;color:#2f6b4c;line-height:1.25}
 input[type=text],textarea,select{width:100%;padding:10px;border:1px solid #8da396;border-radius:10px;font:inherit;background:#fff;color:var(--nuit);}
 textarea{min-height:70px;resize:vertical}
 /* Informations importantes (gras) : vert profond plutôt que noir ; inchangé dans les boutons et sur fonds colorés */
@@ -54,7 +56,7 @@ button strong,button b,.principal strong,.ajout strong,.msg-cle strong{color:inh
 .msg-cle strong{color:#6b3f00}
 /* Messages importants : cadre ambre bien visible (couleur calme, pas de néon) pour attirer l’attention du parent */
 .msg-cle{background:#fff3d6;border:2px solid #c77d0a;border-radius:var(--rayon);padding:10px 12px 12px;margin:14px 0}
-.msg-cle label{margin-top:0;color:#6b3f00;font-weight:700}
+.msg-cle label{margin-top:0;color:#6b3f00}
 .msg-cle textarea{background:#fff;border-color:#c77d0a;min-height:120px;overflow:hidden}
 .msg-cle .compteur,.msg-cle .aide{color:#5a3a10}
 .aide{font-size:.85rem;color:var(--ardoise);margin:4px 0 0}
@@ -84,7 +86,7 @@ summary{cursor:pointer;font-weight:700;color:var(--ardoise);min-height:32px}
 .entete-fiche h2{margin:0;font-family:"Patrick Hand",Nunito,sans-serif;font-weight:400;font-size:1.5rem}
 /* Sélecteur de fiche : compact, aligné à droite, libellé et liste sur une seule ligne (pleine largeur sur téléphone) */
 .fiche-en-cours{display:flex;align-items:center;gap:8px;flex:0 1 300px;min-width:0;max-width:100%}
-.fiche-en-cours label{margin:0;font-size:.85rem;white-space:nowrap;color:var(--ardoise)}
+.fiche-en-cours label{margin:0;font-size:1.1rem;white-space:nowrap}
 .fiche-en-cours select{flex:1 1 auto;width:auto;min-width:0;margin:0;padding:6px 10px;min-height:40px;font-weight:700;border:2px solid var(--accent);background:#eef5f1}
 @media (max-width:520px){.fiche-en-cours{flex:1 1 100%}}
 .guide{background:#fff3c4;border-bottom:2px solid #e0a82e;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
@@ -139,7 +141,7 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
     <input type="text" id="nomEnfant" autocomplete="off" maxlength="60" placeholder="Écrivez ici en premier">
     <p class="aide">Le prénom suffit : moins vous en écrivez, mieux c’est.</p>
     <div role="radiogroup" aria-labelledby="titreGenre" style="margin-top:8px">
-      <span id="titreGenre" style="font-weight:600">Genre de l’enfant (pour accorder les textes)</span>
+      <span id="titreGenre" style="display:block">Genre de l’enfant (pour accorder les textes)</span>
       <div class="ligne" style="margin-top:4px">
         <label class="case"><input type="radio" name="genre" value="f"> Fille</label>
         <label class="case"><input type="radio" name="genre" value="m"> Garçon</label>
