@@ -10,3 +10,7 @@ Outil pour fabriquer des fiches d’urgence ouvertes au scan d’une puce NFC (r
 Les fiches sont chiffrées sur l’appareil avant d’être envoyées : l’hébergement ne garde que du texte illisible. Aucune donnée personnelle n’est écrite dans ce dépôt.
 
 Licence : CC BY-NC 4.0 · Auteur : Tom Rougeaud · Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic).
+
+## Images et icônes
+
+Le dossier `images/` garde les icônes du projet (SVG et PNG 1024, 512, 192, 180 px) pour ne jamais les perdre.
