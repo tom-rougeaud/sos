@@ -17,15 +17,15 @@ Réalisé avec l’aide de l’IA : Claude Sonnet 5.5 (Anthropic)
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
 /* ===== SECTION : Variables et mise en page ===== */
-:root{--nuit:#22362c;--ardoise:#46604f;--fond:#f3efe6;--accent:#3f7a58;--entete:#3f7a58;--alerte:#8a3b2e;--ok:#1f6b4f;--rayon:14px;}
+:root{--nuit:#22362c;--ardoise:#46604f;--fond:#f3efe6;--accent:#2f6b4c;--entete:#d9ebe0;--alerte:#8a3b2e;--ok:#1f6b4f;--rayon:14px;}
 *{box-sizing:border-box}
 body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--fond);color:var(--nuit);font-size:16px;line-height:1.45;}
-header{background:var(--entete);color:#fff;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{background:var(--entete);color:var(--nuit);border-bottom:2px solid #b7d3c2;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:12px}
 header h1{margin:0;font-size:1.2rem;flex:1;min-width:0;line-height:1.25}
 @media (max-width:480px){header h1{font-size:1rem}}
-/* Bouton vert « + Ajouter une fiche » : texte blanc sur vert profond (contraste suffisant) */
-button.ajout{flex:none;margin:0;background:#fff;color:#2f6b4c;border:2px solid #fff;border-radius:999px;padding:8px 16px;font-size:.95rem;white-space:nowrap}
-button.ajout:hover{background:#e8f2ec}
+/* Bouton « + Ajouter une fiche » : vert profond sur bandeau pastel (appel à l’action bien contrasté) */
+button.ajout{flex:none;margin:0;background:#2f6b4c;color:#fff;border:2px solid #2f6b4c;border-radius:999px;padding:8px 16px;font-size:.95rem;white-space:nowrap}
+button.ajout:hover{background:#255a3f}
 button.ajout span{font-size:1.25rem;font-weight:800;line-height:1;margin-right:2px}
 @media (max-width:380px){button.ajout{padding:8px 12px;font-size:.85rem}}
 main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;max-width:1150px;margin:0 auto;}
@@ -94,7 +94,7 @@ a.lienbtn{display:inline-block;padding:8px 12px;border:1px solid var(--accent);b
 .theme-echantillon{height:54px;border-radius:8px;margin-bottom:6px}
 .theme-carte small{display:block;font-weight:400;color:var(--ardoise)}
 /* ===== SECTION : Aperçu mobile ===== */
-.telephone{width:100%;max-width:340px;margin:0 auto;border:10px solid var(--entete);border-radius:32px;overflow:hidden;background:#fff}
+.telephone{width:100%;max-width:340px;margin:0 auto;border:10px solid #b7d3c2;border-radius:32px;overflow:hidden;background:#fff}
 .telephone iframe{display:block;width:100%;height:560px;border:0}
 </style>
 </head>
